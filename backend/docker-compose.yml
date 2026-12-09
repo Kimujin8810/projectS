@@ -1,0 +1,9 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: projectS-backend
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
