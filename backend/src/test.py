@@ -22,12 +22,7 @@ def main():
     result = process_image(request_data)
 
     # 処理結果を表示
-    cv2.imshow("Image Processing Result", result)
-
-    # キー入力までウィンドウを表示
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
-
+    print(result)
 
 if __name__ == "__main__":
     main()
