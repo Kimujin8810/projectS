@@ -1,0 +1,132 @@
+/* アプリケーション全体 */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+#root {
+  max-width: none;
+  padding: 0;
+}
+
+/* React Flowの作業領域 */
+.workspace {
+  width: 100%;
+  height: 100vh;
+  background: #f3f4f6;
+}
+
+/* 画像入力ノード */
+.image-node {
+  width: 260px;
+  background: white;
+  color: #222222;
+
+  border: 1px solid #aaaaaa;
+  border-radius: 8px;
+
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ノードのタイトル */
+.node-header {
+  padding: 10px;
+
+  background: #334155;
+  color: white;
+
+  border-radius: 7px 7px 0 0;
+
+  font-weight: bold;
+  cursor: grab;
+  user-select: none;
+}
+
+.node-header:active {
+  cursor: grabbing;
+}
+
+/* ノード内部 */
+.node-content {
+  padding: 12px;
+}
+
+.node-content input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+/* 画像プレビュー */
+.image-preview {
+  width: 100%;
+  height: 160px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eeeeee;
+  border: 1px dashed #aaaaaa;
+
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-preview p {
+  color: #777777;
+  font-size: 12px;
+}
+
+/* ノード選択時 */
+.react-flow__node.selected .image-node {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px #2563eb;
+}
+
+/* ノード追加ボタンの配置 */
+.node-toolbar {
+  display: flex;
+  gap: 10px;
+}
+
+/* 接続端子の共通デザイン */
+.react-flow__handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+}
+
+/* 入力端子 */
+.react-flow__handle-left {
+  background-color: #16a34a;
+}
+
+/* 出力端子 */
+.react-flow__handle-right {
+  background-color: #2563eb;
+}
+
+/* 接続線 */
+.react-flow__edge-path {
+  stroke: #64748b;
+  stroke-width: 2px;
+}
+
+/* 接続線の選択時 */
+.react-flow__edge.selected
+.react-flow__edge-path {
+  stroke: #2563eb;
+  stroke-width: 3px;
+}
