@@ -1,83 +1,165 @@
-import { useState } from 'react'
-
-import ImageBlock from '../components/ImageBlock'
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  Panel,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+} from '@xyflow/react'
 
 import type {
-    ImageBlockType,
-    Position,
-} from '../types/block.types'
+  Connection,
+  Edge,
+  NodeTypes,
+} from '@xyflow/react'
+
+import ImageInputNode from
+  '../components/nodes/ImageInputNode'
+
+import ImageProcessNode from
+  '../components/nodes/ImageProcessNode'
+
+import type {
+  AppNode,
+  ImageInputNodeType,
+  ImageProcessNodeType,
+} from '../types/node.types'
+
+import '@xyflow/react/dist/style.css'
+import '../styles/workspace.css'
+
+// カスタムノードの登録
+const nodeTypes: NodeTypes = {
+  imageInput: ImageInputNode,
+  imageProcess: ImageProcessNode,
+}
 
 export default function WorkspacePage() {
 
-    const [blocks, setBlocks] =
-        useState<ImageBlockType[]>([])
+  // ノードの状態管理
+  const [nodes, setNodes, onNodesChange] =
+    useNodesState<AppNode>([])
 
-    // ブロックを生成
-    const addBlock = () => {
+  // 接続線の状態管理
+  const [edges, setEdges, onEdgesChange] =
+    useEdgesState<Edge>([])
 
-        const newBlock: ImageBlockType = {
-            id: crypto.randomUUID(),
-            position: {
-                x: 50,
-                y: 50,
-            },
-        }
+  // 画像入力ノードの生成
+  const addImageNode = () => {
 
-        setBlocks((previous) => [
-            ...previous,
-            newBlock,
-        ])
-    }
+    const id = crypto.randomUUID()
 
-    // ブロックの座標を更新
-    const moveBlock = (
-        id: string,
-        position: Position
-    ) => {
-        setBlocks((previous) =>
-            previous.map((block) =>
-                block.id === id
-                    ? { ...block, position }
-                    : block
-            )
-        )
-    }
+    setNodes((previous) => {
 
-    // ブロックを削除
-    const deleteBlock = (id: string) => {
-        setBlocks((previous) =>
-            previous.filter((block) => block.id !== id)
-        )
-    }
+      const newNode: ImageInputNodeType = {
+        id,
+        type: 'imageInput',
 
-    return (
-        <div className="workspace-container">
+        position: {
+          x: 50,
+          y: 50 + previous.length * 30,
+        },
 
-            <div className="toolbar">
-                <button
-                    type="button"
-                    onClick={addBlock}
-                >
-                    ＋ ブロックを追加
-                </button>
-            </div>
+        dragHandle: '.node-header',
 
-            <div className="workspace">
+        data: {
+          label: '画像入力',
+          imageBase64: '',
+        },
+      }
 
-                {blocks.map((block) => (
-                    <ImageBlock
-                        key={block.id}
-                        position={block.position}
-                        onMove={(position) =>
-                            moveBlock(block.id, position)
-                        }
-                        onDelete={() =>
-                            deleteBlock(block.id)
-                        }
-                    />
-                ))}
+      return [...previous, newNode]
+    })
+  }
 
-            </div>
-        </div>
+  // 画像処理ノードの生成
+  const addProcessNode = () => {
+
+    const id = crypto.randomUUID()
+
+    setNodes((previous) => {
+
+      const newNode: ImageProcessNodeType = {
+        id,
+        type: 'imageProcess',
+
+        position: {
+          x: 400,
+          y: 50 + previous.length * 30,
+        },
+
+        dragHandle: '.node-header',
+
+        data: {
+          label: '画像処理',
+          processName: 'edge_extraction',
+          imageBase64: '',
+        },
+      }
+
+      return [...previous, newNode]
+    })
+  }
+
+  // ノード間の接続
+  const onConnect = (connection: Connection) => {
+
+    setEdges((previous) =>
+      addEdge(
+        {
+          ...connection,
+          animated: true,
+        },
+        previous
+      )
     )
+  }
+
+  return (
+    <div className="workspace">
+
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        fitView
+      >
+
+        <Panel position="top-left">
+
+          <div className="node-toolbar">
+
+            <button
+              type="button"
+              onClick={addImageNode}
+            >
+              ＋ 画像入力
+            </button>
+
+            <button
+              type="button"
+              onClick={addProcessNode}
+            >
+              ＋ 画像処理
+            </button>
+
+          </div>
+
+        </Panel>
+
+        <Background gap={20} size={1} />
+
+        <Controls />
+
+        <MiniMap />
+
+      </ReactFlow>
+
+    </div>
+  )
 }
