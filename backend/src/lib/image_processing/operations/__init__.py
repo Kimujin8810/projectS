@@ -5,3 +5,5 @@ from .convert_hls import hlsToBgr
 from .convert_hls import rotateHue
 from .convert_hls import adjustSaturation
 from .convert_hls import adjustLightness
+from .color_convert import grayscale
+from .color_convert import contrast
