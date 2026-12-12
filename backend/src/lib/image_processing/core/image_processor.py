@@ -1,5 +1,5 @@
 import cv2
-from ..operations import binarize, edgeExtraction, rotateHue, adjustLightness, adjustSaturation, hlsToBgr, bgrToHls
+from ..operations import binarize, edgeExtraction, rotateHue, adjustLightness, adjustSaturation, hlsToBgr, bgrToHls, grayscale, contrast
 
 class ImageProcessor:
 
@@ -80,3 +80,20 @@ class ImageProcessor:
         self.image = bgrToHls(self.image)
         self.image = self.ensure3ch(self.image)
         return self.image 
+
+    def grayscale(self):
+        self.image = grayscale(self.image)
+        self.image = self.ensure3ch(self.image)
+        return self.image 
+    
+    def contrast(self, ratio=100):
+
+        if type(ratio) not in (int, float):
+            raise ValueError("percentage must be a number")
+
+        if not 0 <= ratio <= 200:
+            raise ValueError("percentage must be between 0 and 200")
+
+        self.image = contrast(self.image, ratio)
+
+        return self.image
