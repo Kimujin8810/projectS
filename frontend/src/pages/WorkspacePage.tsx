@@ -1,20 +1,21 @@
+// React Flowの機能の読み込み
 import {
-  ReactFlow,
-  Background,
-  Controls,
-  MiniMap,
-  Panel,
-  useNodesState,
-  useEdgesState,
-  addEdge,
+  ReactFlow, // ノードエディター全体
+  Background, // 作業領域の背景
+  Controls, // 拡大・縮小・表示位置調整
+  MiniMap, // 作業領域の縮小表示
+  Panel, // 操作ボタンなどを配置する領域
+  useNodesState, // ノードの状態管理
+  useEdgesState, // 接続線の状態管理
+  addEdge, // 接続線の追加
 } from '@xyflow/react'
-
+// React Flowが提供する型
 import type {
-  Connection,
-  Edge,
-  NodeTypes,
+  Connection, // ノード同士を接続する際の情報
+  Edge, // 生成された接続線のデータ構造
+  NodeTypes, //カスタムノードの登録情報
 } from '@xyflow/react'
-
+// コンポーネントの読み込み
 import ImageInputNode from
   '../components/nodes/ImageInputNode'
 
@@ -26,7 +27,7 @@ import type {
   ImageInputNodeType,
   ImageProcessNodeType,
 } from '../types/node.types'
-
+// cssの読み込み
 import '@xyflow/react/dist/style.css'
 import '../styles/workspace.css'
 
@@ -46,7 +47,7 @@ export default function WorkspacePage() {
   const [edges, setEdges, onEdgesChange] =
     useEdgesState<Edge>([])
 
-  // 画像入力ノードの生成
+  // 画像入力ノードの生成(「画像入力」内の編集)
   const addImageNode = () => {
 
     const id = crypto.randomUUID()
@@ -74,7 +75,7 @@ export default function WorkspacePage() {
     })
   }
 
-  // 画像処理ノードの生成
+  // 画像処理ノードの生成(「画像処理」内の編集)
   const addProcessNode = () => {
 
     const id = crypto.randomUUID()

@@ -1,3 +1,4 @@
+// 外部機能の読み込み
 import type { ChangeEvent } from 'react'
 
 import {
@@ -12,24 +13,26 @@ import type {
   ImageInputNodeType,
 } from '../../types/node.types'
 
+// コンポーネントの定義
 export default function ImageInputNode({
-  id,
-  data,
+  id, // ノードの名称
+  data, // 画像データ
 }: NodeProps<ImageInputNodeType>) {
-
+ // React Flowのデータ更新機能
   const { updateNodeData } =
     useReactFlow<ImageInputNodeType>()
 
   // 画像ファイルの読み込み
+  // 画像ファイルの取得
   const handleImageChange = (
     event: ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0]
 
     if (!file) return
-
+    // Readerの作成
     const reader = new FileReader()
-
+    // 読み込み完了時の処理
     reader.onload = () => {
       if (typeof reader.result !== 'string') return
 
@@ -37,7 +40,7 @@ export default function ImageInputNode({
         imageBase64: reader.result,
       })
     }
-
+    // ファイル読み込み開始
     reader.readAsDataURL(file)
   }
 
