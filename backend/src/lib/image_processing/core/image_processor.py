@@ -127,14 +127,14 @@ class ImageProcessor:
         if type(tx) not in (int, float):
             raise ValueError("tx must be a number")
 
-        if not -1000 <= tx <= 1000:
-            raise ValueError("tx must be between -1000 and 1000")
+        if not -200 <= tx <= 200:
+            raise ValueError("tx must be between -200 and 200")
 
         if type(ty) not in (int, float):
             raise ValueError("ty must be a number")
 
-        if not -1000 <= ty <= 1000:
-            raise ValueError("ty must be between -1000 and 1000")
+        if not -200 <= ty <= 200:
+            raise ValueError("ty must be between -200 and 200")
 
         scale = scale_percent / 100.0
 

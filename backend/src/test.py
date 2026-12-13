@@ -23,7 +23,7 @@ def main():
 
     #request_data = SimpleNamespace(image=image,operation="hlsToBgr",arguments={})
     #success, image, process_name = processImage(request_data)
-    request_data = SimpleNamespace(image=image,operation="affineTransform",arguments={"scale_percent":100, "angle":0, "tx":0, "ty":0})
+    request_data = SimpleNamespace(image=image,operation="affineTransform",arguments={"scale_percent":200, "angle":0, "tx":200, "ty":0})
     success, image, process_name = processImage(request_data)
 
     if success:
