@@ -1,0 +1,36 @@
+{
+  "workflow": {
+    "schemaVersion": 1,
+    "nodes": [
+      {
+        "id": "src",
+        "type": "imageInput",
+        "params": {}
+      },
+      {
+        "id": "threshold",
+        "type": "threshold",
+        "params": {
+          "threshold": 128
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "src.image",
+        "to": "threshold.input"
+      }
+    ],
+    "output": {
+      "source": "threshold.image",
+      "formatSourceInputId": "src"
+    },
+    "embeddedModules": {}
+  },
+  "inputs": {
+    "src": {
+      "kind": "upload",
+      "field": "file_a"
+    }
+  }
+}
