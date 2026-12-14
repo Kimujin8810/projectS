@@ -1,5 +1,5 @@
 const API_BASE = "http://localhost:8000"
-import { type ImageProcessRequestType, type ImageProcessResponseType } from "./api.types"
+import { type ImageProcessRequestType, type ImageProcessResponseType } from "../types/api.image.types"
 
 const apiClient = async <T>(
   endPoint: string,

@@ -9,7 +9,7 @@ import type {
 
 import { ImageProcessRequest } from '../api/apiClient'
 
-import type { ImageProcessRequestType } from '../api/api.types'
+import type { ImageProcessRequestType } from '../types/api.image.types'
 
 // 1つの画像処理に必要な情報
 type ExecutionStep = {
