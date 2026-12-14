@@ -15,6 +15,7 @@ import type {
 } from '../../types/node.types'
 
 import { useWorkspace } from '../../contexts/WorkspaceContext'
+import ImageDownloadButton from './ImageDownloadButton'
 
 import '../../styles/node-collapse.css'
 
@@ -120,9 +121,7 @@ export default function ImageProcessNode({
               設定 {isExpanded ? '▲' : '▼'}
             </button>
           ) : (
-            <span className="no-parameters">
-              設定なし
-            </span>
+            <span className="no-parameters">設定なし</span>
           )}
         </div>
 
@@ -152,7 +151,6 @@ export default function ImageProcessNode({
             className="node-parameters"
             hidden={!isExpanded}
           >
-            {/* JSON定義に従ってパラメータを生成 */}
             {parameters.map(([key, param]) => {
               // デフォルト値
               const defaultValue = String(param.default)
@@ -305,23 +303,32 @@ export default function ImageProcessNode({
           )}
         </div>
 
-        {/* 出力端子 */}
-        <div className="node-outputs">
-          {operation.outputs.map((output) => (
-            <div
-              key={output.id}
-              className="node-port-row output-port-row"
-            >
-              <span>{output.label}</span>
+        {/* ノード下部の操作領域 */}
+        <div className="process-node-footer">
+          {/* 処理結果の保存ボタン */}
+          <ImageDownloadButton
+            imageSource={data.imageBase64}
+            fileName={`${operation.type}.png`}
+          />
 
-              <Handle
-                id={output.id}
-                type="source"
-                position={Position.Right}
-                isConnectable={!isRunning}
-              />
-            </div>
-          ))}
+          {/* 出力端子 */}
+          <div className="node-outputs">
+            {operation.outputs.map((output) => (
+              <div
+                key={output.id}
+                className="node-port-row output-port-row"
+              >
+                <span>{output.label}</span>
+
+                <Handle
+                  id={output.id}
+                  type="source"
+                  position={Position.Right}
+                  isConnectable={!isRunning}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

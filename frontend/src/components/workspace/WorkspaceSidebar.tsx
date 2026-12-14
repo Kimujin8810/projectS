@@ -30,8 +30,20 @@ export default function WorkspaceSidebar({
   const [isInputExpanded, setIsInputExpanded] = useState(true)
   const [isOperationsExpanded, setIsOperationsExpanded] = useState(true)
 
+  // 検索文字列
+  const [searchQuery, setSearchQuery] = useState('')
+
   // 各領域の識別子
   const sidebarId = useId()
+
+  // 検索文字列の正規化
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+
+  // 検索条件に一致する画像処理を取得
+  const filteredOperations = operations.filter((operation) =>
+    operation.label.toLowerCase().includes(normalizedQuery) ||
+    operation.type.toLowerCase().includes(normalizedQuery)
+  )
 
   return (
     <aside className="workspace-sidebar">
@@ -117,7 +129,20 @@ export default function WorkspaceSidebar({
           className="sidebar-section-content"
           hidden={!isOperationsExpanded}
         >
-          {operations.map((operation) => (
+          {/* 画像処理の検索窓 */}
+          <input
+            type="search"
+            className="sidebar-search"
+            placeholder="画像処理を検索..."
+            aria-label="画像処理を検索"
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value)
+            }}
+          />
+
+          {/* 検索条件に一致する画像処理を表示 */}
+          {filteredOperations.map((operation) => (
             <button
               key={operation.type}
               type="button"
@@ -128,6 +153,13 @@ export default function WorkspaceSidebar({
               ＋ {operation.label}
             </button>
           ))}
+
+          {/* 検索結果が存在しない場合 */}
+          {filteredOperations.length === 0 && (
+            <p className="sidebar-no-results">
+              該当する画像処理がありません。
+            </p>
+          )}
         </div>
       </section>
     </aside>
