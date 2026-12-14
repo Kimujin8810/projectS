@@ -7,3 +7,5 @@ from .convert_hls import adjustSaturation
 from .convert_hls import adjustLightness
 from .color_convert import grayscale
 from .color_convert import contrast
+from .blur import gaussianBlur
+from .affine import affineTransform

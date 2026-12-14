@@ -1,5 +1,5 @@
 import cv2
-from ..operations import binarize, edgeExtraction, rotateHue, adjustLightness, adjustSaturation, hlsToBgr, bgrToHls, grayscale, contrast
+from ..operations import binarize, edgeExtraction, rotateHue, adjustLightness, adjustSaturation, hlsToBgr, bgrToHls, grayscale, contrast, gaussianBlur, affineTransform
 
 class ImageProcessor:
 
@@ -89,11 +89,55 @@ class ImageProcessor:
     def contrast(self, ratio=100):
 
         if type(ratio) not in (int, float):
-            raise ValueError("percentage must be a number")
+            raise ValueError("ratio must be a number")
 
         if not 0 <= ratio <= 200:
-            raise ValueError("percentage must be between 0 and 200")
+            raise ValueError("ratio must be between 0 and 200")
 
         self.image = contrast(self.image, ratio)
+
+        return self.image
+    
+    def gaussianBlur(self, blur_amount=10):
+
+        if type(blur_amount) not in (int, float):
+            raise ValueError("blur_amount must be a number")
+
+        if not 0 <= blur_amount<= 100:
+            raise ValueError("blur_amount must be between 0 and 100")
+
+        self.image = gaussianBlur(self.image, blur_amount)
+
+        return self.image
+
+    def affineTransform(self, scale_percent=100, angle=0, tx=0, ty=0):
+
+        if type(scale_percent) not in (int, float):
+            raise ValueError("scale_percent must be a number")
+
+        if not 1 <= scale_percent <= 200:
+            raise ValueError("scale_percent must be between 1 and 200")
+
+        if type(angle) not in (int, float):
+            raise ValueError("angle must be a number")
+
+        if not -360 <= angle <= 360:
+            raise ValueError("angle must be between -360 and 360")
+
+        if type(tx) not in (int, float):
+            raise ValueError("tx must be a number")
+
+        if not -200 <= tx <= 200:
+            raise ValueError("tx must be between -200 and 200")
+
+        if type(ty) not in (int, float):
+            raise ValueError("ty must be a number")
+
+        if not -200 <= ty <= 200:
+            raise ValueError("ty must be between -200 and 200")
+
+        scale = scale_percent / 100.0
+
+        self.image = affineTransform(self.image,scale,angle,tx,ty)
 
         return self.image
