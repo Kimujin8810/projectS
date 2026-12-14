@@ -1,5 +1,5 @@
 // 画像処理ブロックに関する処理
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Handle,
@@ -16,6 +16,8 @@ import type {
 
 import { useWorkspace } from '../../contexts/WorkspaceContext'
 
+import '../../styles/node-collapse.css'
+
 // 処理状態の表示名
 const statusLabels: Record<ProcessStatus, string> = {
   idle: '未実行',
@@ -30,6 +32,9 @@ export default function ImageProcessNode({
   data,
 }: NodeProps<ImageProcessNodeType>) {
   const { isRunning, setParameterValue } = useWorkspace()
+
+  // パラメータ設定欄の展開状態
+  const [isExpanded, setIsExpanded] = useState(false)
 
   // JSONから取得した画像処理定義
   const operation = data.operation
@@ -51,6 +56,7 @@ export default function ImageProcessNode({
     data.imageBase64,
     data.paramValues,
     isRunning,
+    isExpanded,
     updateNodeInternals,
   ])
 
@@ -79,16 +85,45 @@ export default function ImageProcessNode({
   }
 
   return (
-    <div className={`image-node process-node status-${data.status}`}>
+    <div
+      className={`image-node process-node status-${data.status} ${
+        isExpanded ? 'process-node-expanded' : 'process-node-collapsed'
+      }`}
+    >
       {/* ノード名称 */}
       <div className="node-header">
         {operation.label}
       </div>
 
       <div className="node-content nodrag nopan">
-        {/* 処理状態 */}
-        <div className="process-status">
-          {statusLabels[data.status]}
+        {/* 処理状態と設定ボタン */}
+        <div className="process-node-summary">
+          <div className="process-status">
+            {statusLabels[data.status]}
+          </div>
+
+          {parameters.length > 0 ? (
+            <button
+              type="button"
+              className="parameter-toggle nodrag nopan"
+              aria-expanded={isExpanded}
+              aria-controls={`parameters-${id}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setIsExpanded((previous) => !previous)
+              }}
+            >
+              {hasModifiedParameters && (
+                <span className="parameter-modified-indicator">● </span>
+              )}
+
+              設定 {isExpanded ? '▲' : '▼'}
+            </button>
+          ) : (
+            <span className="no-parameters">
+              設定なし
+            </span>
+          )}
         </div>
 
         {/* 入力端子 */}
@@ -110,140 +145,141 @@ export default function ImageProcessNode({
           ))}
         </div>
 
-        {/* パラメータ編集領域 */}
-        <div className="node-parameters">
-          {/* パラメータが存在しない場合 */}
-          {parameters.length === 0 && (
-            <p className="no-parameters">パラメータなし</p>
-          )}
+        {/* 折りたたみ可能なパラメータ編集領域 */}
+        {parameters.length > 0 && (
+          <div
+            id={`parameters-${id}`}
+            className="node-parameters"
+            hidden={!isExpanded}
+          >
+            {/* JSON定義に従ってパラメータを生成 */}
+            {parameters.map(([key, param]) => {
+              // デフォルト値
+              const defaultValue = String(param.default)
 
-          {/* JSON定義に従ってパラメータを生成 */}
-          {parameters.map(([key, param]) => {
-            // デフォルト値
-            const defaultValue = String(param.default)
+              // 現在の設定値
+              const currentValue =
+                data.paramValues[key] ?? defaultValue
 
-            // 現在の設定値
-            const currentValue =
-              data.paramValues[key] ?? defaultValue
+              // 数値型に変換
+              const numericValue = Number(currentValue)
 
-            // 数値型に変換
-            const numericValue = Number(currentValue)
+              // デフォルト値から変更されているか
+              const isModified = currentValue !== defaultValue
 
-            // デフォルト値から変更されているか
-            const isModified = currentValue !== defaultValue
+              // 入力値が有効か確認
+              const isValid =
+                currentValue.trim() !== '' &&
+                Number.isInteger(numericValue) &&
+                numericValue >= param.min &&
+                numericValue <= param.max
 
-            // 入力値が有効か確認
-            const isValid =
-              currentValue.trim() !== '' &&
-              Number.isInteger(numericValue) &&
-              numericValue >= param.min &&
-              numericValue <= param.max
+              // スライダーに表示する値
+              const sliderValue = isValid
+                ? numericValue
+                : param.default
 
-            // スライダーに表示する値
-            const sliderValue = isValid
-              ? numericValue
-              : param.default
+              // パラメータの種類に応じて入力欄を生成
+              switch (param.type) {
+                case 'integer':
+                  return (
+                    <div key={key} className="parameter-group">
+                      {/* パラメータ名称 */}
+                      <label className="parameter-label">
+                        <span>
+                          {param.label}
 
-            // パラメータの種類に応じて入力欄を生成
-            switch (param.type) {
-              case 'integer':
-                return (
-                  <div key={key} className="parameter-group">
-                    {/* パラメータ名称 */}
-                    <label className="parameter-label">
-                      <span>
-                        {param.label}
+                          {isModified && (
+                            <span className="parameter-modified">
+                              {' '}（変更済み）
+                            </span>
+                          )}
+                        </span>
 
-                        {isModified && (
-                          <span className="parameter-modified">
-                            {' '}（変更済み）
-                          </span>
-                        )}
-                      </span>
+                        {/* 数値入力欄 */}
+                        <input
+                          className={`parameter-input nodrag nopan nowheel ${
+                            !isValid ? 'parameter-invalid' : ''
+                          }`}
+                          type="number"
+                          min={param.min}
+                          max={param.max}
+                          step={1}
+                          value={currentValue}
+                          aria-invalid={!isValid}
+                          onChange={(event) => {
+                            setParameterValue(id, key, event.target.value)
+                          }}
+                        />
+                      </label>
 
-                      {/* 数値入力欄 */}
+                      {/* スライダー */}
                       <input
-                        className={`parameter-input nodrag nopan nowheel ${
-                          !isValid ? 'parameter-invalid' : ''
-                        }`}
-                        type="number"
+                        className="parameter-slider nodrag nopan nowheel"
+                        type="range"
+                        aria-label={`${param.label}のスライダー`}
                         min={param.min}
                         max={param.max}
                         step={1}
-                        value={currentValue}
-                        aria-invalid={!isValid}
+                        value={sliderValue}
                         onChange={(event) => {
                           setParameterValue(id, key, event.target.value)
                         }}
                       />
-                    </label>
 
-                    {/* スライダー */}
-                    <input
-                      className="parameter-slider nodrag nopan nowheel"
-                      type="range"
-                      aria-label={`${param.label}のスライダー`}
-                      min={param.min}
-                      max={param.max}
-                      step={1}
-                      value={sliderValue}
-                      onChange={(event) => {
-                        setParameterValue(id, key, event.target.value)
-                      }}
-                    />
+                      {/* 最小値・最大値 */}
+                      <div className="parameter-range">
+                        <span>{param.min}</span>
+                        <span>{param.max}</span>
+                      </div>
 
-                    {/* 最小値・最大値 */}
-                    <div className="parameter-range">
-                      <span>{param.min}</span>
-                      <span>{param.max}</span>
+                      {/* 現在値とデフォルト値 */}
+                      <div className="parameter-information">
+                        <span>現在値：{currentValue || '未入力'}</span>
+                        <span>デフォルト値：{param.default}</span>
+                      </div>
+
+                      {/* 不正な値の警告 */}
+                      {!isValid && (
+                        <p className="parameter-error">
+                          {param.min}～{param.max}の範囲で
+                          整数を入力してください。
+                        </p>
+                      )}
+
+                      {/* デフォルト値に戻す */}
+                      <button
+                        type="button"
+                        className="parameter-reset nodrag nopan"
+                        disabled={!isModified}
+                        onClick={() => resetParameter(key)}
+                      >
+                        デフォルトに戻す
+                      </button>
                     </div>
+                  )
+              }
+            })}
 
-                    {/* 現在値とデフォルト値 */}
-                    <div className="parameter-information">
-                      <span>現在値：{currentValue || '未入力'}</span>
-                      <span>デフォルト値：{param.default}</span>
-                    </div>
+            {/* 全パラメータの初期化 */}
+            {parameters.length > 1 && (
+              <button
+                type="button"
+                className="parameter-reset-all nodrag nopan"
+                disabled={!hasModifiedParameters}
+                onClick={resetAllParameters}
+              >
+                すべてのパラメータを初期化
+              </button>
+            )}
 
-                    {/* 不正な値の警告 */}
-                    {!isValid && (
-                      <p className="parameter-error">
-                        {param.min}～{param.max}の範囲で
-                        整数を入力してください。
-                      </p>
-                    )}
-
-                    {/* デフォルト値に戻す */}
-                    <button
-                      type="button"
-                      className="parameter-reset nodrag nopan"
-                      disabled={!isModified}
-                      onClick={() => resetParameter(key)}
-                    >
-                      デフォルトに戻す
-                    </button>
-                  </div>
-                )
-            }
-          })}
-
-          {/* 全パラメータの初期化 */}
-          {parameters.length > 1 && (
-            <button
-              type="button"
-              className="parameter-reset-all nodrag nopan"
-              disabled={!hasModifiedParameters}
-              onClick={resetAllParameters}
-            >
-              すべてのパラメータを初期化
-            </button>
-          )}
-        </div>
-
-        {/* 実行中の注意事項 */}
-        {isRunning && parameters.length > 0 && (
-          <p className="parameter-notice">
-            パラメータの変更は次回の実行に反映されます。
-          </p>
+            {/* 実行中の注意事項 */}
+            {isRunning && (
+              <p className="parameter-notice">
+                パラメータの変更は次回の実行に反映されます。
+              </p>
+            )}
+          </div>
         )}
 
         {/* エラー表示 */}

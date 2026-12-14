@@ -1,5 +1,9 @@
 // ワークスペースのコンポーネント
+import { useState, useId } from 'react'
+
 import type { OperationDefinition } from '../../types/operation.types'
+
+import '../../styles/sidebar-collapse.css'
 
 type WorkspaceSidebarProps = {
   title: string
@@ -22,6 +26,13 @@ export default function WorkspaceSidebar({
   onAddImageNode,
   onAddProcessNode,
 }: WorkspaceSidebarProps) {
+  // 各領域の展開状態
+  const [isInputExpanded, setIsInputExpanded] = useState(true)
+  const [isOperationsExpanded, setIsOperationsExpanded] = useState(true)
+
+  // 各領域の識別子
+  const sidebarId = useId()
+
   return (
     <aside className="workspace-sidebar">
       {/* ワークスペース情報 */}
@@ -53,33 +64,71 @@ export default function WorkspaceSidebar({
 
       {/* 画像入力 */}
       <section className="sidebar-section">
-        <h2>画像入力</h2>
+        <h2>
+          <button
+            type="button"
+            className="sidebar-section-toggle"
+            aria-expanded={isInputExpanded}
+            aria-controls={`${sidebarId}-input`}
+            onClick={() => {
+              setIsInputExpanded((previous) => !previous)
+            }}
+          >
+            <span>画像入力</span>
+            <span>{isInputExpanded ? '▲' : '▼'}</span>
+          </button>
+        </h2>
 
-        <button
-          type="button"
-          className="sidebar-node-button"
-          disabled={isRunning}
-          onClick={onAddImageNode}
+        <div
+          id={`${sidebarId}-input`}
+          className="sidebar-section-content"
+          hidden={!isInputExpanded}
         >
-          ＋ 画像入力
-        </button>
+          <button
+            type="button"
+            className="sidebar-node-button"
+            disabled={isRunning}
+            onClick={onAddImageNode}
+          >
+            ＋ 画像入力
+          </button>
+        </div>
       </section>
 
       {/* 画像処理一覧 */}
       <section className="sidebar-section">
-        <h2>画像処理一覧</h2>
-
-        {operations.map((operation) => (
+        <h2>
           <button
-            key={operation.type}
             type="button"
-            className="sidebar-node-button"
-            disabled={isRunning}
-            onClick={() => onAddProcessNode(operation)}
+            className="sidebar-section-toggle"
+            aria-expanded={isOperationsExpanded}
+            aria-controls={`${sidebarId}-operations`}
+            onClick={() => {
+              setIsOperationsExpanded((previous) => !previous)
+            }}
           >
-            ＋ {operation.label}
+            <span>画像処理一覧</span>
+            <span>{isOperationsExpanded ? '▲' : '▼'}</span>
           </button>
-        ))}
+        </h2>
+
+        <div
+          id={`${sidebarId}-operations`}
+          className="sidebar-section-content"
+          hidden={!isOperationsExpanded}
+        >
+          {operations.map((operation) => (
+            <button
+              key={operation.type}
+              type="button"
+              className="sidebar-node-button"
+              disabled={isRunning}
+              onClick={() => onAddProcessNode(operation)}
+            >
+              ＋ {operation.label}
+            </button>
+          ))}
+        </div>
       </section>
     </aside>
   )
