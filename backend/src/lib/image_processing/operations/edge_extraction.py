@@ -1,7 +1,7 @@
 import cv2
 
 
-def edge_extraction(image):
+def edgeExtraction(image):
 
     channels = cv2.split(image)
 

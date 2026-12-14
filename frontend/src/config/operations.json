@@ -1,0 +1,52 @@
+{
+  "operations": [
+    {
+      "type": "threshold",
+      "label": "二値化",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "二値化画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "threshold": {
+          "type": "integer",
+          "label": "閾値",
+          "min": 0,
+          "max": 255,
+          "default": 128
+        }
+      }
+    },
+    {
+      "type": "edge_extraction",
+      "label": "エッジ抽出",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "エッジ画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {}
+    }
+  ]
+}

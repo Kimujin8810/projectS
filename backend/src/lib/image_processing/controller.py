@@ -6,59 +6,45 @@ import json
 from .core.image_processor import ImageProcessor
 
 
-def process_image(request_data):
+def processImage(request_data):
 
-    # JSONの分解
-    image_data = request_data["imageBase64"]
-    operation = request_data["processName"]
-    arguments = request_data.get("arguments", {})
+    operation = getattr(request_data, "operation", "unknown")
 
-    # Data URIのヘッダーを除去
-    if "," in image_data:
-        base64_str = image_data.split(",", 1)[1]
-    else:
-        base64_str = image_data
+    try:
+        # 1. リクエストデータの取得
+        image = request_data.image
+        arguments = request_data.arguments
 
-    # Base64デコード
-    image_bytes = base64.b64decode(base64_str, validate=True)
-    image_array = np.frombuffer(image_bytes, dtype=np.uint8)
-    image = cv2.imdecode(image_array, cv2.IMREAD_UNCHANGED)
+        if image is None:
+            raise ValueError("Invalid image data")
 
-    if image is None:
-        raise ValueError("Invalid image data")
+        # 2. ImageProcessor生成と操作の検証
+        processor = ImageProcessor(image)
 
-    # ImageProcessor生成
-    processor = ImageProcessor(image)
+        operations = {
+            "binarize": processor.binarize,
+            "edgeExtraction": processor.edgeExtraction,
+            "hlsToBgr": processor.hlsToBgr,
+            "bgrToHls": processor.bgrToHls,
+            "rotateHue": processor.rotateHue,
+            "adjustSaturation": processor.adjustSaturation,
+            "adjustLightness": processor.adjustLightness,
+        }
 
-    # 実行する関数を辞書に登録
-    operations = {
-        "binarize": processor.binarize,
-        "edge_extraction": processor.edge_extraction
-    }
+        if operation not in operations:
+            raise ValueError(f"Unknown operation: {operation}")
 
-    # 登録されている関数か確認
-    if operation not in operations:
-        raise ValueError(f"Unknown operation: {operation}")
+        # 3. 画像処理の実行
+        processed_image = operations[operation](**arguments)
 
-    # 関数実行
-    result = operations[operation](**arguments)
+        # 4. 処理結果の検証
+        if processed_image is None or processed_image.size == 0:
+            raise RuntimeError("Image processing returned empty result")
 
+        # 5. 正常終了
+        return True, processed_image, operation
 
-    ret, dst_data = cv2.imencode('.jpg', result)
-    result_base64 = base64.b64encode(dst_data.tobytes()).decode("utf-8")
-    uri_result = "data:image/jpeg;base64,"+result_base64
-
-    data = {
-        "condition": "SUCCESS",
-        "imageBase64": uri_result,
-        "processName": operation,
-    }
-
-    json_str = json.dumps(data, ensure_ascii=False, indent=2)
-
-    #もしかしたらここでbase64にして完全なjsonにしてしまうかもしれない
-    #   condition: String
-    #   imageBase64: String
-    #   processName: String
-
-    return json_str
+    except Exception as e:
+        # 6. 異常終了
+        print(f"Image processing error: {e}")
+        return False, None, operation
