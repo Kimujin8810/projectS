@@ -7,9 +7,9 @@ import type {
   ImageProcessNodeData,
 } from '../types/node.types'
 
-import { ImageProcessRequest } from '../types/api/apiClient'
+import { ImageProcessRequest } from '../api/apiClient'
 
-import type { ImageProcessRequestType } from '../types/api/api.types'
+import type { ImageProcessRequestType } from '../api/api.types'
 
 // 1つの画像処理に必要な情報
 type ExecutionStep = {
