@@ -29,6 +29,10 @@ def processImage(request_data):
             "rotateHue": processor.rotateHue,
             "adjustSaturation": processor.adjustSaturation,
             "adjustLightness": processor.adjustLightness,
+            "grayscale": processor.grayscale,
+            "contrast": processor.contrast,
+            "gaussianBlur": processor.gaussianBlur,
+            "affineTransform": processor.affineTransform,
         }
 
         if operation not in operations:

@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.166.0",
+    "google-cloud-firestore>=2.34.3",
     "opencv-python-headless==4.13.0.92",
     "uvicorn>=0.56.0",
 ]
