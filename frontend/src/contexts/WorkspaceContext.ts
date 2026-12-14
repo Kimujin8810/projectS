@@ -1,4 +1,4 @@
-// 状態の更新
+// 実行状態の更新
 import {
     createContext,
     useContext,
