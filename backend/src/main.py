@@ -1,50 +1,93 @@
-import json
+from contextlib import asynccontextmanager
+import logging
+from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from starlette.responses import JSONResponse
 
-from lib.image_processing.controller import process_image
+from routers import health_router, previous_router, api_v1_router
 
-app = FastAPI(title="ProjectS API")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+logger = logging.getLogger("uvicorn.error")
 
 
-class ImageProcessRequest(BaseModel):
-    imageBase64: str
-    processName: str
-    arguments: list[str] = Field(default_factory=list)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("API docs: http://localhost:8000/docs")
+    logger.info("Health check: http://localhost:8000/health")
+    yield
 
 
-class ImageProcessResponse(BaseModel):
-    condition: str
-    imageBase64: str
-    processName: str
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="画像処理学習教材ツール API",
+        version="1.0.0",
+        lifespan=lifespan,
+    )
 
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            # RenderのフロントエンドURLを追加
+        ],
+        allow_methods=["*"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
+    )
 
-@app.post("/imageProcess", response_model=ImageProcessResponse)
-async def image_process(request: ImageProcessRequest):
-    arguments = {}
-    if request.processName == "binarize" and request.arguments:
-        try:
-            arguments["threshold"] = int(request.arguments[0])
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail="threshold must be an integer") from exc
+    @app.middleware("http")
+    async def request_id_middleware(request: Request, call_next):
+        request_id = request.headers.get("X-Request-ID") or str(uuid4())
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        logger.info("request_id=%s method=%s path=%s status=%s", request_id, request.method, request.url.path, response.status_code)
+        return response
 
-    try:
-        response = process_image(
-            {
-                "imageBase64": request.imageBase64,
-                "processName": request.processName,
-                "arguments": arguments,
+    @app.exception_handler(HTTPException)
+    async def http_error_handler(request: Request, exc: HTTPException):
+        detail = exc.detail
+        if isinstance(detail, dict) and "code" in detail and "message" in detail:
+            error = {
+                "code": detail["code"],
+                "message": detail["message"],
+                "details": detail.get("details", {}),
+                "requestId": getattr(request.state, "request_id", None),
             }
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={"error": error},
+                headers=exc.headers,
+            )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": detail},
+            headers=exc.headers,
         )
-        return json.loads(response)
-    except (ValueError, TypeError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(request: Request, exc: RequestValidationError):
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "INVALID_WORKFLOW",
+                    "message": "Request data is invalid",
+                    "details": {"reason": "PARAM_TYPE_MISMATCH"},
+                    "requestId": getattr(request.state, "request_id", None),
+                }
+            },
+        )
+
+    app.include_router(health_router)
+    # 現行のルータ
+    app.include_router(previous_router)
+
+    app.include_router(api_v1_router)
+
+    return app
+
+
+app = create_app()
