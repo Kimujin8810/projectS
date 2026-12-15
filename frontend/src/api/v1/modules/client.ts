@@ -1,4 +1,4 @@
-import { apiClient } from "../../apiClient";
+import { apiClient } from "@/api/apiClient";
 import type {
     CreateModuleRequestType,
     CreateModuleResponseType,
@@ -7,7 +7,7 @@ import type {
     GetModuleResponseType,
     UpdateModuleRequestType,
     UpdateModuleResponseType,
-} from "../../../types/api.db.types";
+} from "@/types/api.db.types";
 
 const PREFIX = "/api/v1/modules"
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-
+const TIME = 150
 import {
   CreateRender,
   CreateSession,
@@ -178,7 +178,7 @@ export default function TestPage() {
     if (!session) return
     const timer = window.setTimeout(() => {
       void runRender(session.sessionId, threshold, mode)
-    }, 150)
+    }, TIME)
     return () => window.clearTimeout(timer)
     // runRender reads only explicit arguments and seqRef, so session/control changes
     // are the only dependencies needed for scheduling a new render.

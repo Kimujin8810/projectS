@@ -1,5 +1,9 @@
 export const API_BASE = "http://localhost:8000"
-import { type ImageProcessRequestType, type ImageProcessResponseType } from "../types/api.image.types"
+
+import type {
+  ImageProcessRequestType,
+  ImageProcessResponseType,
+} from "@/types/api.image.types"
 
 export const apiClient = async <T>(
   endPoint: string,
@@ -34,11 +38,11 @@ export const apiClient = async <T>(
   return res.json() as Promise<T>
 }
 
-export const ImageProcessRequest = async (
-  requestData: ImageProcessRequestType
+export const ImageProcessRequest = (
+  requestData: ImageProcessRequestType,
 ): Promise<ImageProcessResponseType> => {
-  return await apiClient<ImageProcessResponseType>("/imageProcess", {
+  return apiClient<ImageProcessResponseType>("/imageProcess", {
     method: "POST",
     body: JSON.stringify(requestData),
-  });
-};
+  })
+}
