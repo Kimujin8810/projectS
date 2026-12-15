@@ -1,0 +1,222 @@
+/* テーマ選択欄 */
+.workspace-sidebar .theme-select {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+
+  background-color: var(--input-background);
+  color: var(--text-color);
+
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* テーマ選択欄のフォーカス */
+.workspace-sidebar .theme-select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+/* ダークテーマ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #101114;
+  color: #e5e7eb;
+}
+
+/* ホワイトテーマの背景 */
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] #root {
+  color-scheme: light;
+  background-color: #f3f4f6;
+  color: #1f2937;
+}
+
+/* ホワイトテーマの共通配色 */
+html[data-theme="light"] .workspace-layout {
+  --workspace-background: #f3f4f6;
+  --sidebar-background: #ffffff;
+  --node-background: #ffffff;
+  --header-background: #e2e8f0;
+  --input-background: #f8fafc;
+  --border-color: #cbd5e1;
+  --text-color: #1f2937;
+  --muted-color: #64748b;
+  --accent-color: #2563eb;
+
+  color-scheme: light;
+}
+
+/* ノード追加ボタン */
+html[data-theme="light"] .sidebar-node-button:hover:not(:disabled) {
+  background-color: #dbeafe;
+}
+
+/* ノード本体 */
+html[data-theme="light"] .workspace-layout .image-node {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* 選択されたノード */
+html[data-theme="light"] .workspace-layout .react-flow__node.selected .image-node {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-color);
+}
+
+/* 入力端子 */
+html[data-theme="light"] .workspace-layout .react-flow__handle-left {
+  background-color: #16a34a;
+}
+
+/* 出力端子 */
+html[data-theme="light"] .workspace-layout .react-flow__handle-right {
+  background-color: #2563eb;
+}
+
+/* 接続線 */
+html[data-theme="light"] .workspace-layout .react-flow__edge-path {
+  stroke: #64748b;
+}
+
+/* 選択された接続線 */
+html[data-theme="light"] .workspace-layout .react-flow__edge.selected .react-flow__edge-path {
+  stroke: #2563eb;
+}
+
+/* ファイル選択ボタン */
+html[data-theme="light"] .workspace-layout input[type="file"]::file-selector-button:hover {
+  background-color: #cbd5e1;
+}
+
+/* パラメータ表示領域 */
+html[data-theme="light"] .workspace-layout .parameter-group {
+  background-color: #f8fafc;
+}
+
+/* 不正なパラメータ */
+html[data-theme="light"] .workspace-layout .parameter-input.parameter-invalid {
+  border-color: #dc2626;
+}
+
+/* 変更済みパラメータ */
+html[data-theme="light"] .workspace-layout .parameter-modified,
+html[data-theme="light"] .workspace-layout .parameter-modified-indicator {
+  color: #b45309;
+}
+
+/* パラメータ操作ボタン */
+html[data-theme="light"] .workspace-layout .parameter-reset:hover:not(:disabled),
+html[data-theme="light"] .workspace-layout .parameter-reset-all:hover:not(:disabled),
+html[data-theme="light"] .workspace-layout .parameter-toggle:hover {
+  background-color: #cbd5e1;
+}
+
+/* エラーメッセージ */
+html[data-theme="light"] .workspace-layout .node-error,
+html[data-theme="light"] .workspace-layout .parameter-error {
+  color: #dc2626;
+}
+
+/* 未実行 */
+html[data-theme="light"] .workspace-layout .status-idle .process-status {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+/* 実行待ち */
+html[data-theme="light"] .workspace-layout .status-waiting .process-status {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* 処理中 */
+html[data-theme="light"] .workspace-layout .status-running {
+  outline-color: #2563eb;
+}
+
+html[data-theme="light"] .workspace-layout .status-running .process-status {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* 処理成功 */
+html[data-theme="light"] .workspace-layout .status-success {
+  outline-color: #16a34a;
+}
+
+html[data-theme="light"] .workspace-layout .status-success .process-status {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* 処理失敗 */
+html[data-theme="light"] .workspace-layout .status-error {
+  outline-color: #dc2626;
+}
+
+html[data-theme="light"] .workspace-layout .status-error .process-status {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* 無効化された操作ボタン */
+html[data-theme="light"] .workspace-layout .execute-button:disabled,
+html[data-theme="light"] .workspace-layout .delete-button:disabled,
+html[data-theme="light"] .workspace-layout .node-delete-button:disabled {
+  background-color: #e2e8f0;
+  color: #64748b;
+}
+
+/* PNG保存ボタン */
+html[data-theme="light"] .image-download-button {
+  background-color: #e2e8f0;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+/* PNG保存ボタンのホバー */
+html[data-theme="light"] .image-download-button:hover:not(:disabled) {
+  background-color: #2563eb;
+  color: white;
+}
+
+/* PNG保存ボタンの無効状態 */
+html[data-theme="light"] .image-download-button:disabled {
+  background-color: #e2e8f0;
+  color: #64748b;
+}
+
+/* 画像保存エラー */
+html[data-theme="light"] .image-download-control .image-download-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* React Flowのホワイトテーマ */
+html[data-theme="light"] .workspace-layout .react-flow {
+  color-scheme: light;
+
+  --xy-background-color: #f3f4f6;
+  --xy-background-pattern-dots-color: #cbd5e1;
+  --xy-background-pattern-lines-color: #e2e8f0;
+
+  --xy-edge-stroke: #64748b;
+  --xy-edge-stroke-selected: #2563eb;
+  --xy-connectionline-stroke: #2563eb;
+
+  --xy-minimap-background-color: #ffffff;
+  --xy-minimap-node-background-color: #94a3b8;
+  --xy-minimap-mask-background-color: rgba(226, 232, 240, 0.6);
+
+  --xy-controls-button-background-color: #ffffff;
+  --xy-controls-button-background-color-hover: #e2e8f0;
+  --xy-controls-button-color: #334155;
+  --xy-controls-button-border-color: #cbd5e1;
+
+  --xy-attribution-background-color: #ffffff;
+}

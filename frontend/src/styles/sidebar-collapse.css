@@ -1,0 +1,50 @@
+/* サイドバーの折りたたみボタン */
+.workspace-sidebar .sidebar-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  padding: 6px 4px;
+
+  background-color: transparent;
+  color: var(--text-color, #e5e7eb);
+
+  border: none;
+  border-radius: 4px;
+
+  font-size: 16px;
+  font-weight: bold;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+/* マウスを重ねたとき */
+.workspace-sidebar .sidebar-section-toggle:hover {
+  background-color: var(--header-background, #2c3038);
+}
+
+/* キーボードで選択したとき */
+.workspace-sidebar .sidebar-section-toggle:focus-visible {
+  outline: 2px solid var(--accent-color, #60a5fa);
+  outline-offset: 2px;
+}
+
+/* 折りたたみアイコン */
+.workspace-sidebar .sidebar-section-toggle span:last-child {
+  color: var(--muted-color, #9ca3af);
+  font-size: 12px;
+}
+
+/* セクションの内容 */
+.workspace-sidebar .sidebar-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 折りたたみ時 */
+.workspace-sidebar .sidebar-section-content[hidden] {
+  display: none;
+}
