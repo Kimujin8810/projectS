@@ -1,0 +1,66 @@
+/* ノード下部の操作領域 */
+.workspace-layout .process-node-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: auto;
+}
+
+/* 出力端子の配置 */
+.workspace-layout .process-node .process-node-footer .node-outputs {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* 保存ボタンの配置領域 */
+.image-download-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* 画像保存ボタン */
+.image-download-button {
+  padding: 5px 8px;
+
+  background-color: #20232a;
+  color: #e5e7eb;
+
+  border: 1px solid #64748b;
+  border-radius: 4px;
+
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* マウスを重ねたとき */
+.image-download-button:hover:not(:disabled) {
+  background-color: #2563eb;
+  border-color: #60a5fa;
+}
+
+/* 画像が存在しない場合 */
+.image-download-button:disabled {
+  background-color: #374151;
+  color: #9ca3af;
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* 保存エラー */
+.image-download-control .image-download-error {
+  margin: 0;
+  padding: 4px 6px;
+
+  background-color: #450a0a;
+  color: #fca5a5;
+
+  border-radius: 4px;
+  font-size: 11px;
+}

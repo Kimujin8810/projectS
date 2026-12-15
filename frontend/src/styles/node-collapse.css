@@ -1,0 +1,90 @@
+/* ノードの共通サイズ */
+.workspace-layout .image-node {
+  --node-width: 260px;
+  --node-height: 340px;
+
+  width: var(--node-width);
+  min-height: var(--node-height);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ノードの内容 */
+.workspace-layout .image-node .node-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 処理状態と設定ボタンの配置 */
+.workspace-layout .process-node-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 処理状態 */
+.workspace-layout .process-node-summary .process-status {
+  flex: 1;
+  margin: 0;
+  padding: 5px 6px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* パラメータ設定の展開ボタン */
+.workspace-layout .parameter-toggle {
+  padding: 5px 8px;
+
+  background-color: var(--header-background, #2c3038);
+  color: var(--text-color, #e5e7eb);
+
+  border: 1px solid var(--border-color, #3b414b);
+  border-radius: 4px;
+
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 設定ボタンのホバー */
+.workspace-layout .parameter-toggle:hover {
+  border-color: var(--accent-color, #60a5fa);
+  background-color: #3b414b;
+}
+
+/* パラメータ変更済みの表示 */
+.workspace-layout .parameter-modified-indicator {
+  color: #fbbf24;
+}
+
+/* パラメータが存在しない処理 */
+.workspace-layout .process-node-summary .no-parameters {
+  margin: 0;
+  font-size: 11px;
+}
+
+/* パラメータ設定欄を折りたたむ */
+.workspace-layout .node-parameters[hidden] {
+  display: none;
+}
+
+/* 入出力端子の余白 */
+.workspace-layout .image-node .node-inputs,
+.workspace-layout .image-node .node-outputs {
+  margin: 4px 0;
+  gap: 4px;
+}
+
+/* 出力端子をノード下部に配置 */
+.workspace-layout .image-node .node-outputs {
+  margin-top: auto;
+}
+
+/* 画像プレビューのサイズを維持 */
+.workspace-layout .image-node .image-preview {
+  flex-shrink: 0;
+  height: 160px;
+}
