@@ -33,6 +33,8 @@ def processImage(request_data):
             "contrast": processor.contrast,
             "gaussianBlur": processor.gaussianBlur,
             "affineTransform": processor.affineTransform,
+            "houghTransform": processor.houghTransform,
+            "labeling": processor.labeling
         }
 
         if operation not in operations:
