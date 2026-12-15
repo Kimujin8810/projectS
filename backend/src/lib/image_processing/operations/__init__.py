@@ -9,3 +9,5 @@ from .color_convert import grayscale
 from .color_convert import contrast
 from .blur import gaussianBlur
 from .affine import affineTransform
+from .hough_transform import houghTransform
+from .labeling import labeling

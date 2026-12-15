@@ -1,5 +1,6 @@
 import cv2
-from ..operations import binarize, edgeExtraction, rotateHue, adjustLightness, adjustSaturation, hlsToBgr, bgrToHls, grayscale, contrast, gaussianBlur, affineTransform
+import numpy as np
+from ..operations import binarize, edgeExtraction, rotateHue, adjustLightness, adjustSaturation, hlsToBgr, bgrToHls, grayscale, contrast, gaussianBlur, affineTransform, houghTransform, labeling
 
 class ImageProcessor:
 
@@ -139,5 +140,76 @@ class ImageProcessor:
         scale = scale_percent / 100.0
 
         self.image = affineTransform(self.image,scale,angle,tx,ty)
+
+        return self.image
+    
+    def houghTransform(self,rho=1,theta=1,threshold=10,minLineLength=10,maxLineGap=10):
+        if type(rho) not in (int, float):
+            raise ValueError("rho must be a number")
+
+        if not 1 <= rho <= 100:
+            raise ValueError("rho must be between 1 and 100")
+
+        if type(theta) not in (int, float):
+            raise ValueError("theta must be a number")
+
+        if not 0 < theta <= 180:
+            raise ValueError("theta must be between 0 and 180")
+
+        if type(threshold) not in (int, float):
+            raise ValueError("threshold must be a number")
+
+        if not 0 <= threshold <= 200:
+            raise ValueError("threshold must be between 0 and 200")
+
+        if type(minLineLength) not in (int, float):
+            raise ValueError("minLineLength must be a number")
+
+        if not 0 <= minLineLength <= 1000:
+            raise ValueError("minLineLength must be between 0 and 1000")
+
+        if type(maxLineGap) not in (int, float):
+            raise ValueError("maxLineGap must be a number")
+
+        if not 0 <= maxLineGap <= 100:
+            raise ValueError("maxLineGap must be between 0 and 100")
+
+        theta = np.deg2rad(theta)
+
+        self.image = houghTransform(self.image,rho,theta,threshold,minLineLength,maxLineGap)
+
+        return self.image
+    
+
+    def labeling(self, threshold=10):
+
+        connectivity=8
+        alpha=0.3
+
+        if type(threshold) not in (int, float):
+            raise ValueError("threshold must be a number")
+
+        if not 0 <= threshold <= 100:
+            raise ValueError("threshold must be between 0 and 100")
+
+        #4連結・8連結 / 透過パラメータを調整する場合はこの項目を外して引数に追加すればよい
+        #if type(connectivity) is not int:
+        #    raise ValueError("connectivity must be an integer")
+
+        #if connectivity not in (4, 8):
+        #    raise ValueError("connectivity must be 4 or 8")
+
+        #if type(alpha) not in (int, float):
+        #    raise ValueError("alpha must be a number")
+
+        #if not 0 <= alpha <= 1:
+        #    raise ValueError("alpha must be between 0 and 1")
+
+        self.image = labeling(
+            self.image,
+            threshold,
+            connectivity,
+            alpha
+        )
 
         return self.image
