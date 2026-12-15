@@ -1,4 +1,4 @@
-import { apiClient } from "../../apiClient";
+import { apiClient } from "@/api/apiClient";
 import type {
     CreateWorkspaceRequestType,
     CreateWorkspaceResponseType,
@@ -7,7 +7,7 @@ import type {
     GetWorkspaceResponseType,
     UpdateWorkspaceRequestType,
     UpdateWorkspaceResponseType,
-} from "../../../types/api.db.types";
+} from "@/types/api.db.types";
 
 const PREFIX = "/api/v1/workspaces"
 

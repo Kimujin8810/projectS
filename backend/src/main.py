@@ -14,8 +14,8 @@ logger = logging.getLogger("uvicorn.error")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("API docs: http://localhost:8000/docs")
-    logger.info("Health check: http://localhost:8000/health")
+    logger.info("API Docs     : http://localhost:8000/docs")
+    logger.info("Health Check : http://localhost:8000/health")
     yield
 
 

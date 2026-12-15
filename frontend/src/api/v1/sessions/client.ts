@@ -1,10 +1,10 @@
-import { apiClient } from "../../apiClient";
+import { apiClient } from "@/api/apiClient"
 import type { 
     CreateSessionResponseType,
      CreateSessionRequestType, 
      CreateRenderRequestType,
      CreateRenderResponseType
-} from "../../../types/api.sessions.types";
+} from "@/types/api.sessions.types";
 
 const PREFIX = "/api/v1/sessions"
 
