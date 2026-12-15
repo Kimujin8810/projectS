@@ -1,7 +1,11 @@
+import TestPage from './pages/TestPage'
 import WorkspacePage from './pages/WorkspacePage'
 
 function App() {
-  return <WorkspacePage />
+  const isSessionTestPage =
+    new URLSearchParams(window.location.search).get('page') === 'session-test'
+
+  return isSessionTestPage ? <TestPage /> : <WorkspacePage />
 }
 
 export default App
