@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-const TIME = 150
+const TIME = 25
 import {
   CreateRender,
   CreateSession,
