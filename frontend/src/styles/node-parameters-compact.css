@@ -1,0 +1,52 @@
+/* 設定欄の縦の余白を抑える */
+.workspace-layout .process-node .compact-node-parameters {
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.workspace-layout .process-node .compact-parameter-group {
+  gap: 4px;
+  padding: 6px 8px;
+}
+
+/* 左に項目名、右に数値入力欄 */
+.compact-parameter-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.workspace-layout .compact-parameter-group .parameter-input {
+  min-width: 0;
+  margin: 0;
+  padding: 3px 5px;
+  text-align: right;
+  font-size: 12px;
+}
+
+/* スライダーと最小値・最大値を同じ行に置く */
+.compact-parameter-range {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-color, #64748b);
+  font-size: 11px;
+}
+
+.workspace-layout .compact-parameter-group .parameter-slider {
+  min-width: 0;
+  margin: 0;
+}
+
+.compact-parameter-reset {
+  align-self: flex-end;
+  font-size: 12px;
+}
+
+.compact-parameter-error,
+.compact-parameter-notice {
+  margin: 0;
+}

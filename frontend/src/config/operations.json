@@ -47,6 +47,339 @@
         }
       ],
       "params": {}
+    },
+    {
+      "type": "grayscale",
+      "label": "グレースケール",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "グレースケール画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {}
+    },
+    {
+      "type": "contrast",
+      "label": "コントラスト強調",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "コントラスト画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "ratio": {
+          "type": "number",
+          "label": "倍率（%）",
+          "min": 0,
+          "max": 200,
+          "default": 100
+        }
+      }
+    },
+    {
+      "type": "rotate_hue",
+      "label": "色相回転",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "色相回転画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "angle": {
+          "type": "number",
+          "label": "回転角度（度）",
+          "min": -360,
+          "max": 360,
+          "default": 0
+        }
+      }
+    },
+    {
+      "type": "adjust_saturation",
+      "label": "彩度調整",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "彩度調整画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "percentage": {
+          "type": "number",
+          "label": "彩度（%）",
+          "min": 0,
+          "max": 200,
+          "default": 100
+        }
+      }
+    },
+    {
+      "type": "adjust_lightness",
+      "label": "明度調整",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "明度調整画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "percentage": {
+          "type": "number",
+          "label": "明度（%）",
+          "min": 0,
+          "max": 200,
+          "default": 100
+        }
+      }
+    },
+    {
+      "type": "bgr_to_hls",
+      "label": "BGRからHLSへ変換",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "HLS画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {}
+    },
+    {
+      "type": "hls_to_bgr",
+      "label": "HLSからBGRへ変換",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "BGR画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {}
+    },
+    {
+      "type": "hough_transform",
+      "label": "ハフ変換",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "直線検出画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "rho": {
+          "type": "integer",
+          "label": "距離分解能",
+          "min": 1,
+          "max": 100,
+          "default": 1
+        },
+        "theta": {
+          "type": "integer",
+          "label": "角度分解能（度）",
+          "min": 1,
+          "max": 180,
+          "default": 1
+        },
+        "threshold": {
+          "type": "integer",
+          "label": "投票しきい値",
+          "min": 0,
+          "max": 200,
+          "default": 10
+        },
+        "minLineLength": {
+          "type": "integer",
+          "label": "最小線分長",
+          "min": 0,
+          "max": 1000,
+          "default": 10
+        },
+        "maxLineGap": {
+          "type": "integer",
+          "label": "最大線分間隔",
+          "min": 0,
+          "max": 100,
+          "default": 10
+        }
+      }
+    },
+    {
+      "type": "labeling",
+      "label": "ラベリング",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "ラベリング画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "threshold": {
+          "type": "integer",
+          "label": "近接色のしきい値",
+          "min": 0,
+          "max": 100,
+          "default": 10
+        }
+      }
+    },
+    {
+      "type": "affine_transform",
+      "label": "アフィン変換",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "アフィン変換画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "scale_percent": {
+          "type": "integer",
+          "label": "拡大率（%）",
+          "min": 1,
+          "max": 200,
+          "default": 100
+        },
+        "angle": {
+          "type": "integer",
+          "label": "回転角度（度）",
+          "min": -360,
+          "max": 360,
+          "default": 0
+        },
+        "tx": {
+          "type": "integer",
+          "label": "水平方向の移動量",
+          "min": -200,
+          "max": 200,
+          "default": 0
+        },
+        "ty": {
+          "type": "integer",
+          "label": "垂直方向の移動量",
+          "min": -200,
+          "max": 200,
+          "default": 0
+        }
+      }
+    },
+    {
+      "type": "gaussian_blur",
+      "label": "ガウシアンブラー",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "画像",
+          "dataType": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "ぼかし画像",
+          "dataType": "image"
+        }
+      ],
+      "params": {
+        "blur_amount": {
+          "type": "integer",
+          "label": "ぼかし量",
+          "min": 1,
+          "max": 100,
+          "default": 10
+        }
+      }
     }
   ]
 }
