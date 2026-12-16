@@ -1,203 +1,247 @@
-// 実行順序の決定、画像処理フローの実行
 import type { Edge } from '@xyflow/react'
+
+import {
+  CreateRender,
+  CreateSession,
+  DeleteSession,
+  GetRenderFile,
+} from '../api/v1/sessions/client'
+
+import type {
+  CreateRenderRequestType,
+  CreateSessionRequestType,
+} from '../types/api.sessions.types'
 
 import type {
   AppNode,
-  ImageProcessNodeType,
   ImageProcessNodeData,
+  ImageProcessNodeType,
 } from '../types/node.types'
 
-import { ImageProcessRequest } from '../api/apiClient'
+const PREVIEWS_PER_RENDER = 3
 
-import type { ImageProcessRequestType } from '../types/api.image.types'
+function createParams(data: ImageProcessNodeData): Record<string, number> {
+  const params: Record<string, number> = {}
 
-// 1つの画像処理に必要な情報
-type ExecutionStep = {
-  id: string
-  sourceId: string
-  processName: string
-  arguments: ImageProcessRequestType['arguments']
-}
-
-function createArguments(data: ImageProcessNodeData): string[] {
-  return Object.entries(data.operation.params).map(([key, param]) => {
+  for (const [key, definition] of Object.entries(data.operation.params)) {
     const rawValue = data.paramValues[key]
 
-    // 空欄の確認
     if (rawValue === undefined || rawValue.trim() === '') {
-      throw new Error(`${param.label}を入力してください`)
+      throw new Error(`${definition.label}を入力してください`)
     }
-    // 数値へ変換
+
     const value = Number(rawValue)
-    // 整数の確認
+
     if (!Number.isInteger(value)) {
-      throw new Error(`${param.label}は整数で指定してください`)
+      throw new Error(`${definition.label}は整数で指定してください`)
     }
-    // 最小値・最大値の確認
-    if (value < param.min || value > param.max) {
+
+    if (value < definition.min || value > definition.max) {
       throw new Error(
-        `${param.label}は` +
-        `${param.min}～${param.max}の範囲で` +
-        '指定してください'
+        `${definition.label}は${definition.min}～${definition.max}の範囲で指定してください`
       )
     }
-    return String(value)
-  })
+
+    params[key] = value
+  }
+
+  return params
 }
 
-// 実行計画を生成する
 function createExecutionPlan(nodes: AppNode[], edges: Edge[]) {
-  const nodeMap = new Map(
-    nodes.map((node) => [node.id, node])
-  )
-
+  const nodeById = new Map(nodes.map((node) => [node.id, node]))
   const processNodes = nodes.filter(
-    (node): node is ImageProcessNodeType =>
-      node.type === 'imageProcess'
+    (node): node is ImageProcessNodeType => node.type === 'imageProcess'
   )
 
   if (processNodes.length === 0) {
     throw new Error('画像処理ノードが存在しません')
   }
 
-  // 入力画像を保存するMap
-  const images = new Map<string, string>()
+  const inputIds = new Set<string>()
+  const incomingByNode = new Map<string, Edge>()
+  const targetsBySource = new Map<string, string[]>()
 
-  for (const node of nodes) {
-    if (node.type === 'imageInput') {
-      images.set(node.id, node.data.imageBase64)
-    }
-  }
-
-  // 接続先・接続元の確認
   for (const edge of edges) {
-    const source = nodeMap.get(edge.source)
-    const target = nodeMap.get(edge.target)
+    const source = nodeById.get(edge.source)
+    const target = nodeById.get(edge.target)
 
     if (!source || !target) {
       throw new Error('存在しないノードへの接続があります')
     }
 
-    // 接続先・接続元の確認
-    for (const edge of edges) {
-      const source = nodeMap.get(edge.source)
-      const target = nodeMap.get(edge.target)
+    if (target.type !== 'imageProcess') {
+      throw new Error('無効な接続先です')
+    }
 
-      if (!source || !target) {
-        throw new Error('存在しないノードへの接続があります')
-      }
+    const input = target.data.operation.inputs.find(
+      (port) => port.id === edge.targetHandle
+    )
 
-      if (target.type !== 'imageProcess') {
-        throw new Error('無効な接続先です')
-      }
+    const sourceDataType = source.type === 'imageInput'
+      ? (edge.sourceHandle === 'image-output' ? 'image' : undefined)
+      : source.type === 'imageProcess'
+        ? source.data.operation.outputs.find(
+            (port) => port.id === edge.sourceHandle
+          )?.dataType
+        : undefined
 
-      // 接続先の入力端子を取得
-      const input = target.data.operation.inputs.find(
-        (port) => port.id === edge.targetHandle
-      )
+    if (!input || !sourceDataType) {
+      throw new Error('無効な入出力端子への接続があります')
+    }
 
-      // 接続元の出力端子を取得
-      const output = source.type === 'imageInput'
-        ? (
-          edge.sourceHandle === 'image-output'
-            ? {
-                id: 'image-output',
-                dataType: 'image',
-              }
-            : undefined
-        )
-        : source.type === 'imageProcess'
-          ? source.data.operation.outputs.find(
-              (port) => port.id === edge.sourceHandle
-            )
-          : undefined
+    if (input.dataType !== 'image' || sourceDataType !== 'image') {
+      throw new Error('画像型の端子を接続してください')
+    }
 
-      if (!input || !output) {
-        throw new Error('無効な入出力端子への接続があります')
-      }
+    if (incomingByNode.has(target.id)) {
+      throw new Error(`${target.data.label}: 入力を1つ接続してください`)
+    }
 
-      // データ型の確認
-      if (input.dataType !== output.dataType) {
-        throw new Error('入出力のデータ型が一致していません')
-      }
+    incomingByNode.set(target.id, edge)
+    const targets = targetsBySource.get(source.id) ?? []
+    targets.push(target.id)
+    targetsBySource.set(source.id, targets)
+
+    if (source.type === 'imageInput') {
+      inputIds.add(source.id)
     }
   }
 
-  // 各画像処理ノードの情報を取得
-  const pending: ExecutionStep[] = processNodes.map((node) => {
-    // 現在のAPIが対応する入出力数を確認
-    if (
-      node.data.operation.inputs.length !== 1 ||
-      node.data.operation.outputs.length !== 1 ||
-      !node.data.operation.inputs[0]?.required
-    ) {
-      throw new Error(
-        '現在は必須入力1つ・出力1つの処理に対応しています'
-      )
+  for (const node of processNodes) {
+    const { inputs, outputs } = node.data.operation
+
+    if (inputs.length !== 1 || outputs.length !== 1 || !inputs[0]?.required) {
+      throw new Error(`${node.data.label}: 必須入力1つ・出力1つの処理に対応しています`)
     }
 
-    // 入力接続を取得
-    const inputEdges = edges.filter(
-      (edge) => edge.target === node.id
+    if (!incomingByNode.has(node.id)) {
+      throw new Error(`${node.data.label}: 入力を1つ接続してください`)
+    }
+  }
+
+  if (inputIds.size !== 1) {
+    throw new Error('処理フローに画像入力ノードを1つ接続してください')
+  }
+
+  const [inputId] = inputIds
+  const inputNode = nodeById.get(inputId)
+
+  if (inputNode?.type !== 'imageInput' || !inputNode.data.imageBase64) {
+    throw new Error('入力画像が選択されていません')
+  }
+
+  // 入力画像からすべての処理ノードに到達できることを確認する
+  const reached = new Set([inputId])
+  const queue = [inputId]
+
+  for (const sourceId of queue) {
+    for (const targetId of targetsBySource.get(sourceId) ?? []) {
+      if (reached.has(targetId)) continue
+
+      reached.add(targetId)
+      queue.push(targetId)
+    }
+  }
+
+  if (processNodes.some((node) => !reached.has(node.id))) {
+    throw new Error('循環接続、または入力画像につながっていない処理があります')
+  }
+
+  const outputNode = processNodes
+    .filter((node) => !targetsBySource.has(node.id))
+    .pop()
+
+  if (!outputNode) {
+    throw new Error('最終出力に使うノードが見つかりません')
+  }
+
+  const workflowsNodes = processNodes.map((node) => ({
+    id: node.id,
+    type: node.data.operation.type,
+    params: createParams(node.data),
+  }))
+
+  const paramsByNode: CreateRenderRequestType['paramsByNode'] =
+    Object.fromEntries(
+      workflowsNodes
+        .filter((node) => Object.keys(node.params).length > 0)
+        .map((node) => [node.id, node.params])
     )
 
-    if (inputEdges.length !== 1) {
-      throw new Error(
-        `${node.data.label}: 入力を1つ接続してください`
-      )
-    }
-
-    const sourceId = inputEdges[0].source
-    const sourceNode = nodeMap.get(sourceId)
-
-    if (
-      sourceNode?.type === 'imageInput' &&
-      !sourceNode.data.imageBase64
-    ) {
-      throw new Error('入力画像が選択されていません')
-    }
-
-    // JSON定義からパラメータを変換・検証
-    const args = createArguments(node.data)
-
-    return {
-      id: node.id,
-      sourceId,
-      processName: node.data.operation.type,
-      arguments: args,
-    }
-  })
-
-  // 実行順序を保存する配列
-  const executionOrder: ExecutionStep[] = []
-
-  // 実行順序が確定したノード
-  const readyNodes = new Set(images.keys())
-
-  // 接続関係に従って実行順序を決定
-  while (pending.length > 0) {
-    const index = pending.findIndex(
-      (step) => readyNodes.has(step.sourceId)
-    )
-
-    // 実行可能なノードが見つからない
-    if (index === -1) {
-      throw new Error('循環接続、または不正な接続があります')
-    }
-
-    const [step] = pending.splice(index, 1)
-
-    executionOrder.push(step)
-    readyNodes.add(step.id)
+  const request: CreateSessionRequestType = {
+    workflow: {
+      nodes: [
+        { id: inputId, type: 'imageInput', params: {} },
+        ...workflowsNodes,
+      ],
+      // TestPageと同じ、1入力・1出力のAPI端子名に変換する
+      edges: edges.map((edge) => ({
+        from: `${edge.source}.image`,
+        to: `${edge.target}.input`,
+      })),
+      output: {
+        source: `${outputNode.id}.image`,
+        formatSourceInputId: inputId,
+      },
+    },
+    inputs: {
+      [inputId]: { kind: 'upload', field: 'file_a' },
+    },
   }
 
   return {
-    executionOrder,
-    images,
+    request,
+    paramsByNode,
+    inputImage: inputNode.data.imageBase64,
+    processNodeIds: processNodes.map((node) => node.id),
+    outputNodeId: outputNode.id,
   }
 }
 
-// 一括実行
+// 現在の入力ノードが保持しているData URLから、送信用のFileを作る
+async function createUploadFile(imageSource: string): Promise<File> {
+  if (!imageSource.startsWith('data:image/')) {
+    throw new Error('入力画像を読み込めませんでした')
+  }
+
+  const response = await fetch(imageSource)
+  const blob = await response.blob()
+
+  switch (blob.type.toLowerCase()) {
+    case 'image/png':
+      return new File([blob], 'input.png', { type: 'image/png' })
+    case 'image/jpeg':
+      return new File([blob], 'input.jpg', { type: 'image/jpeg' })
+    case 'image/bmp':
+    case 'image/x-ms-bmp':
+      return new File([blob], 'input.bmp', { type: 'image/bmp' })
+    default:
+      throw new Error('PNG・JPEG・BMP形式の画像を選択してください')
+  }
+}
+
+// 取得した画像を、既存のノード表示とPNG保存ボタンに渡せる形式にする
+function readImageForDisplay(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result)
+      } else {
+        reject(new Error('処理結果の画像を読み込めませんでした'))
+      }
+    }
+
+    reader.onerror = () => {
+      reject(reader.error ?? new Error('処理結果の画像を読み込めませんでした'))
+    }
+
+    reader.readAsDataURL(blob)
+  })
+}
+
 export async function executeFlow(
   nodes: AppNode[],
   edges: Edge[],
@@ -206,85 +250,94 @@ export async function executeFlow(
     data: Partial<ImageProcessNodeData>
   ) => void
 ) {
-  // 実行計画を生成
-  const { executionOrder, images } = createExecutionPlan(nodes, edges)
+  const plan = createExecutionPlan(nodes, edges)
+  const completedNodes = new Set<string>()
+  let sessionId: string | undefined
+  let seq = 0
 
-  // すべての画像処理ノードを待機状態にする
-  for (const step of executionOrder) {
-    updateProcessNode(step.id, {
-      status: 'waiting',
-      imageBase64: '',
-      error: '',
-    })
+  for (const id of plan.processNodeIds) {
+    updateProcessNode(id, { status: 'waiting', imageBase64: '', error: '' })
   }
 
-  let completedCount = 0
+  async function showResult(id: string, blob: Blob) {
+    if (blob.size === 0) {
+      throw new Error('処理結果の画像が空です')
+    }
+
+    const imageBase64 = await readImageForDisplay(blob)
+    updateProcessNode(id, { status: 'success', imageBase64, error: '' })
+    completedNodes.add(id)
+  }
 
   try {
-    // 決定した順番で画像処理を実行
-    for (const step of executionOrder) {
-      updateProcessNode(step.id, {
-        status: 'running',
+    const image = await createUploadFile(plan.inputImage)
+    const session = await CreateSession(plan.request, image)
+    sessionId = session.sessionId
+
+    for (const id of plan.processNodeIds) {
+      updateProcessNode(id, { status: 'running' })
+    }
+
+    const previewIds = plan.processNodeIds.filter(
+      (id) => id !== plan.outputNodeId
+    )
+
+    // TestPageで実際に指定している枚数に合わせ、最大3件ずつ取得する
+    for (let index = 0; index < previewIds.length; index += PREVIEWS_PER_RENDER) {
+      const previewNodeIds = previewIds.slice(index, index + PREVIEWS_PER_RENDER)
+      const render = await CreateRender(sessionId, {
+        seq: ++seq,
+        mode: 'preview',
+        paramsByNode: plan.paramsByNode,
+        previewNodeIds,
       })
 
-      const inputImage = images.get(step.sourceId)
+      for (const id of previewNodeIds) {
+        const file = render.files.find(
+          (item) => item.kind === 'preview' && item.nodeId === id
+        )
 
-      try {
-        if (!inputImage) {
-          throw new Error('入力画像が存在しません')
+        if (!file) {
+          throw new Error(`ノード ${id} のプレビュー画像がありません`)
         }
 
-        // リクエストデータの生成
-        const requestData: ImageProcessRequestType = {
-          imageBase64: inputImage,
-          processName: step.processName,
-          arguments: step.arguments,
-        }
-
-        // バックエンドへ処理を依頼
-        const response = await ImageProcessRequest(requestData)
-
-        const result = response.imageBase64
-
-        if (typeof result !== 'string' || !result) {
-          throw new Error('処理結果の画像がありません')
-        }
-
-        // Data URL形式に統一
-        const resultImage = result.startsWith('data:')
-          ? result
-          : `data:image/jpeg;base64,${result}`
-
-        // 後続ノード用に結果を保存
-        images.set(step.id, resultImage)
-
-        // ノードの表示を更新
-        updateProcessNode(step.id, {
-          imageBase64: resultImage,
-          status: 'success',
-          error: '',
-        })
-
-        completedCount++
-      } catch (error) {
-        updateProcessNode(step.id, {
-          status: 'error',
-          error: error instanceof Error
-            ? error.message
-            : '画像処理に失敗しました',
-        })
-
-        throw error
+        const blob = await GetRenderFile(sessionId, render.renderId, file.id)
+        await showResult(id, blob)
       }
     }
-  } catch (error) {
-    // 未実行ノードを初期状態に戻す
-    for (const step of executionOrder.slice(completedCount + 1)) {
-      updateProcessNode(step.id, {
-        status: 'idle',
-      })
+
+    const render = await CreateRender(sessionId, {
+      seq: ++seq,
+      mode: 'full',
+      paramsByNode: plan.paramsByNode,
+      previewNodeIds: [],
+    })
+
+    const output = render.files.find((file) => file.kind === 'output')
+
+    if (!output) {
+      throw new Error('最終出力画像がレンダー応答に含まれていません')
     }
 
-    throw error
+    const blob = await GetRenderFile(sessionId, render.renderId, output.id)
+    await showResult(plan.outputNodeId, blob)
+  } catch (cause) {
+    const error = cause instanceof Error ? cause.message : '画像処理に失敗しました'
+
+    for (const id of plan.processNodeIds) {
+      if (!completedNodes.has(id)) {
+        updateProcessNode(id, { status: 'error', error })
+      }
+    }
+
+    throw cause
+  } finally {
+    if (sessionId) {
+      try {
+        await DeleteSession(sessionId)
+      } catch (cause) {
+        console.warn('実行セッションの削除に失敗しました', cause)
+      }
+    }
   }
 }
