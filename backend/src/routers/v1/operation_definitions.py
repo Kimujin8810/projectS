@@ -96,3 +96,37 @@ _register(
 )
 _register("bgr_to_hls", "BGRからHLSへ変換", "HLS画像", "bgrToHls", aliases=("bgrToHls",))
 _register("hls_to_bgr", "HLSからBGRへ変換", "BGR画像", "hlsToBgr", aliases=("hlsToBgr",))
+_register(
+    "hough_transform", "ハフ変換", "直線検出画像", "houghTransform",
+    {
+        "rho": {"type": "integer", "label": "距離分解能", "min": 1, "max": 100, "default": 1},
+        "theta": {"type": "integer", "label": "角度分解能（度）", "min": 1, "max": 180, "default": 1},
+        "threshold": {"type": "integer", "label": "投票しきい値", "min": 0, "max": 200, "default": 10},
+        "minLineLength": {"type": "integer", "label": "最小線分長", "min": 0, "max": 1000, "default": 10},
+        "maxLineGap": {"type": "integer", "label": "最大線分間隔", "min": 0, "max": 100, "default": 10},
+    },
+    aliases=("houghTransform",),
+)
+_register(
+    "labeling", "ラベリング", "ラベリング画像", "labeling",
+    {
+        "threshold": {"type": "integer", "label": "近接色のしきい値", "min": 0, "max": 100, "default": 10},
+    },
+)
+_register(
+    "affine_transform", "アフィン変換", "アフィン変換画像", "affineTransform",
+    {
+        "scale_percent": {"type": "integer", "label": "拡大率（%）", "min": 1, "max": 200, "default": 100},
+        "angle": {"type": "integer", "label": "回転角度（度）", "min": -360, "max": 360, "default": 0},
+        "tx": {"type": "integer", "label": "水平方向の移動量", "min": -200, "max": 200, "default": 0},
+        "ty": {"type": "integer", "label": "垂直方向の移動量", "min": -200, "max": 200, "default": 0},
+    },
+    aliases=("affineTransform",),
+)
+_register(
+    "gaussian_blur", "ガウシアンブラー", "ぼかし画像", "gaussianBlur",
+    {
+        "blur_amount": {"type": "integer", "label": "ぼかし量", "min": 0, "max": 100, "default": 10},
+    },
+    aliases=("gaussianBlur",),
+)
