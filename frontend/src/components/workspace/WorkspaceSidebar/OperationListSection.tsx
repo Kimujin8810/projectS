@@ -1,0 +1,77 @@
+import { useId, useState } from 'react'
+
+import type { OperationDefinition } from '@/types/operation.types'
+
+type OperationListSectionProps = {
+  operations: OperationDefinition[]
+  isRunning: boolean
+  onAddProcessNode: (operation: OperationDefinition) => void
+}
+
+export default function OperationListSection({
+  operations,
+  isRunning,
+  onAddProcessNode,
+}: OperationListSectionProps) {
+  const [isExpanded, setIsExpanded] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+  const sectionId = useId()
+  const searchId = useId()
+
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const filteredOperations = operations.filter((operation) =>
+    operation.label.toLowerCase().includes(normalizedQuery) ||
+    operation.type.toLowerCase().includes(normalizedQuery)
+  )
+
+  return (
+    <section className="sidebar-section">
+      <h2>
+        <button
+          type="button"
+          className="sidebar-section-toggle"
+          aria-expanded={isExpanded}
+          aria-controls={sectionId}
+          onClick={() => setIsExpanded((previous) => !previous)}
+        >
+          <span>画像処理一覧</span>
+          <span aria-hidden="true">{isExpanded ? '▲' : '▼'}</span>
+        </button>
+      </h2>
+
+      <div
+        id={sectionId}
+        className="sidebar-section-content"
+        hidden={!isExpanded}
+      >
+        <input
+          id={searchId}
+          type="search"
+          className="sidebar-search"
+          placeholder="画像処理を検索..."
+          aria-label="画像処理を検索"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+        />
+
+        {filteredOperations.map((operation) => (
+          <button
+            key={operation.type}
+            type="button"
+            className="sidebar-node-button"
+            disabled={isRunning}
+            onClick={() => onAddProcessNode(operation)}
+          >
+            ＋ {operation.label}
+          </button>
+        ))}
+
+        {filteredOperations.length === 0 && (
+          <p className="sidebar-no-results">
+            該当する画像処理がありません。
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
