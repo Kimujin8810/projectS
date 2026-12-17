@@ -4,9 +4,9 @@ import {
   CreateSession,
   DeleteSession,
   GetRenderFile,
-} from '../api/v1/sessions/client'
-import type { CreateSessionRequestType } from '../types/api.sessions.types'
-import type { AppNode, ImageProcessNodeData, ImageProcessNodeType } from '../types/node.types'
+} from '@/api/v1/sessions/client'
+import type { CreateSessionRequestType } from '@/types/api.sessions.types'
+import type { AppNode, ImageProcessNodeData, ImageProcessNodeType } from '@/types/node.types'
 
 const RENDER_INTERVAL_MS = 150
 type ParamsByNode = Record<string, Record<string, number>>
@@ -14,12 +14,53 @@ type ParamsByNode = Record<string, Record<string, number>>
 type LiveFlowOptions = {
   updateProcessNode: (id: string, data: Partial<ImageProcessNodeData>) => void
   onStatus: (message: string) => void
-  onError: (message: string) => void
+  onError: (message: string, nodeIds: readonly string[]) => void
 }
 
 export type LiveFlowRun = {
   update: (nodes: AppNode[]) => void
   stop: () => Promise<void>
+}
+
+class LiveFlowNodeError extends Error {
+  readonly nodeIds: readonly string[]
+
+  constructor(message: string, nodeIds: readonly string[]) {
+    super(message)
+    this.name = 'LiveFlowNodeError'
+    this.nodeIds = nodeIds
+  }
+}
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  return value as Record<string, unknown>
+}
+
+export function getLiveFlowError(cause: unknown): {
+  message: string
+  nodeIds: readonly string[]
+} {
+  if (cause instanceof LiveFlowNodeError) {
+    return { message: cause.message, nodeIds: cause.nodeIds }
+  }
+
+  const value = asRecord(cause)
+  const error = asRecord(value?.error) ?? value
+  const details = asRecord(error?.details)
+  const nodeIds: string[] = []
+  if (typeof details?.nodeId === 'string') nodeIds.push(details.nodeId)
+  if (Array.isArray(details?.nodeIds)) {
+    for (const nodeId of details.nodeIds) {
+      if (typeof nodeId === 'string') nodeIds.push(nodeId)
+    }
+  }
+
+  const message = error?.message
+  return {
+    message: typeof message === 'string' && message ? message : '画像処理に失敗しました',
+    nodeIds,
+  }
 }
 
 function readParams(node: ImageProcessNodeType): Record<string, number> {
@@ -31,12 +72,15 @@ function readParams(node: ImageProcessNodeType): Record<string, number> {
 
     if (
       raw.trim() === '' ||
-      !Number.isInteger(value) ||
+      !Number.isFinite(value) ||
+      (definition.type === 'integer' && !Number.isInteger(value)) ||
       value < definition.min ||
       value > definition.max
     ) {
-      throw new Error(
-        `${node.data.label}の${definition.label}は${definition.min}～${definition.max}の整数で指定してください`
+      const valueType = definition.type === 'integer' ? '整数' : '数値'
+      throw new LiveFlowNodeError(
+        `${node.data.label}の${definition.label}は${definition.min}～${definition.max}の${valueType}で指定してください`,
+        [node.id]
       )
     }
 
@@ -62,8 +106,11 @@ function createPlan(nodes: AppNode[], edges: Edge[]) {
     const source = nodeById.get(edge.source)
     const target = nodeById.get(edge.target)
 
-    if (!source || target?.type !== 'imageProcess') {
-      throw new Error('無効なノードへの接続があります')
+    if (!target) {
+      throw new Error('存在しないノードへの接続があります')
+    }
+    if (!source || target.type !== 'imageProcess') {
+      throw new LiveFlowNodeError('無効なノードへの接続があります', [target.id])
     }
 
     const inputPort = target.data.operation.inputs.find(
@@ -75,12 +122,15 @@ function createPlan(nodes: AppNode[], edges: Edge[]) {
         ? source.data.operation.outputs.find((port) => port.id === edge.sourceHandle)?.dataType
         : undefined
 
-    if (inputPort?.dataType !== 'image' || outputType !== 'image') {
-      throw new Error('画像型の入出力端子を接続してください')
+    if (inputPort?.dataType !== 'image') {
+      throw new LiveFlowNodeError('画像型の入力端子に接続してください', [target.id])
+    }
+    if (outputType !== 'image') {
+      throw new LiveFlowNodeError('画像型の出力端子から接続してください', [source.id])
     }
 
     if (sourceByTarget.has(target.id)) {
-      throw new Error(`${target.data.label}: 入力を1つ接続してください`)
+      throw new LiveFlowNodeError(`${target.data.label}：入力を1つ接続してください`, [target.id])
     }
 
     sourceByTarget.set(target.id, source.id)
@@ -92,12 +142,36 @@ function createPlan(nodes: AppNode[], edges: Edge[]) {
     const { inputs, outputs } = node.data.operation
 
     if (inputs.length !== 1 || outputs.length !== 1 || !inputs[0]?.required) {
-      throw new Error(`${node.data.label}: 必須入力1つ・出力1つの処理に対応しています`)
+      throw new LiveFlowNodeError(
+        `${node.data.label}：必須入力1つ・出力1つの処理に対応しています`,
+        [node.id]
+      )
     }
 
     if (!sourceByTarget.has(node.id)) {
-      throw new Error(`${node.data.label}: 入力を1つ接続してください`)
+      throw new LiveFlowNodeError(`${node.data.label}：入力を1つ接続してください`, [node.id])
     }
+  }
+
+  // 各処理ノードを入力画像までさかのぼり、循環と未接続を検出する。
+  const checked = new Set(inputIds)
+  for (const node of processNodes) {
+    const path = new Set<string>()
+    let cursor: string | undefined = node.id
+
+    while (cursor !== undefined && !checked.has(cursor)) {
+      if (path.has(cursor)) {
+        const ids = Array.from(path)
+        throw new LiveFlowNodeError('循環接続があります', ids.slice(ids.indexOf(cursor)))
+      }
+      path.add(cursor)
+      cursor = sourceByTarget.get(cursor)
+    }
+
+    if (cursor === undefined) {
+      throw new LiveFlowNodeError('入力画像につながっていない処理があります', [node.id])
+    }
+    for (const id of path) checked.add(id)
   }
 
   const [inputId] = inputIds
@@ -107,23 +181,7 @@ function createPlan(nodes: AppNode[], edges: Edge[]) {
 
   const input = nodeById.get(inputId)
   if (input?.type !== 'imageInput' || !input.data.imageBase64) {
-    throw new Error('入力画像が選択されていません')
-  }
-
-  // 各処理ノードを入力画像までさかのぼり、循環と未接続を検出する。
-  const checked = new Set<string>([inputId])
-  for (const node of processNodes) {
-    const path = new Set<string>()
-    let cursor: string | undefined = node.id
-
-    while (cursor !== undefined && !checked.has(cursor)) {
-      if (path.has(cursor)) throw new Error('循環接続があります')
-      path.add(cursor)
-      cursor = sourceByTarget.get(cursor)
-    }
-
-    if (cursor === undefined) throw new Error('入力画像につながっていない処理があります')
-    for (const id of path) checked.add(id)
+    throw new LiveFlowNodeError('入力画像が選択されていません', [inputId])
   }
 
   const output = processNodes.filter((node) => !usedSources.has(node.id)).pop()
@@ -148,6 +206,7 @@ function createPlan(nodes: AppNode[], edges: Edge[]) {
 
   return {
     request,
+    inputId,
     inputImage: input.data.imageBase64,
     nodeIds: graphNodes.map((node) => node.id),
     paramsByNode: Object.fromEntries(
@@ -253,9 +312,8 @@ export function startLiveFlow(
         work = undefined
         if (stopped) return
 
-        const message = cause instanceof Error ? cause.message : '画像処理に失敗しました'
-        for (const id of plan.nodeIds) updateProcessNode(id, { status: 'error', error: message })
-        onError(message)
+        const { message, nodeIds } = getLiveFlowError(cause)
+        onError(message, nodeIds)
       }
     )
   }
@@ -284,6 +342,10 @@ export function startLiveFlow(
       if (stopped) return
     }
 
+    if (previews.size === 0) {
+      throw new Error('バックエンドからプレビュー画像が返されませんでした')
+    }
+
     for (const nodeId of plan.nodeIds) {
       const imageBase64 = previews.get(nodeId)
       if (imageBase64) {
@@ -291,8 +353,8 @@ export function startLiveFlow(
       } else {
         updateProcessNode(nodeId, {
           imageBase64: '',
-          status: 'error',
-          error: 'バックエンドからプレビュー画像が返されませんでした',
+          status: 'idle',
+          error: '',
         })
       }
     }
@@ -307,7 +369,12 @@ export function startLiveFlow(
   }
 
   runWork(async () => {
-    const file = await createUploadFile(plan.inputImage)
+    const file = await createUploadFile(plan.inputImage).catch((cause: unknown) => {
+      const message = cause instanceof Error && cause.name !== 'InvalidCharacterError'
+        ? cause.message
+        : '入力画像を読み込めませんでした'
+      throw new LiveFlowNodeError(message, [plan.inputId])
+    })
     if (stopped) return
     const session = await CreateSession(plan.request, file)
     sessionId = session.sessionId

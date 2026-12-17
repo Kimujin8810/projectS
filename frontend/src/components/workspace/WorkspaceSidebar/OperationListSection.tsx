@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 
 import type { OperationDefinition } from '@/types/operation.types'
+import '@/styles/operation-list-section.css'
 
 type OperationListSectionProps = {
   operations: OperationDefinition[]
@@ -19,13 +20,14 @@ export default function OperationListSection({
   const searchId = useId()
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
-  const filteredOperations = operations.filter((operation) =>
-    operation.label.toLowerCase().includes(normalizedQuery) ||
-    operation.type.toLowerCase().includes(normalizedQuery)
+  const filteredOperations = operations.filter(
+    (operation) =>
+      operation.label.toLowerCase().includes(normalizedQuery) ||
+      operation.type.toLowerCase().includes(normalizedQuery)
   )
 
   return (
-    <section className="sidebar-section">
+    <section className="sidebar-section operation-list-section">
       <h2>
         <button
           type="button"
@@ -54,23 +56,30 @@ export default function OperationListSection({
           onChange={(event) => setSearchQuery(event.target.value)}
         />
 
-        {filteredOperations.map((operation) => (
-          <button
-            key={operation.type}
-            type="button"
-            className="sidebar-node-button"
-            disabled={isRunning}
-            onClick={() => onAddProcessNode(operation)}
-          >
-            ＋ {operation.label}
-          </button>
-        ))}
+        <div
+          className="operation-list-scroll"
+          role="region"
+          aria-label="画像処理の検索結果"
+          tabIndex={0}
+        >
+          {filteredOperations.map((operation) => (
+            <button
+              key={operation.type}
+              type="button"
+              className="sidebar-node-button"
+              disabled={isRunning}
+              onClick={() => onAddProcessNode(operation)}
+            >
+              ＋ {operation.label}
+            </button>
+          ))}
 
-        {filteredOperations.length === 0 && (
-          <p className="sidebar-no-results">
-            該当する画像処理がありません。
-          </p>
-        )}
+          {filteredOperations.length === 0 && (
+            <p className="sidebar-no-results">
+              該当する画像処理がありません。
+            </p>
+          )}
+        </div>
       </div>
     </section>
   )
