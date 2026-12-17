@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { GiSaveArrow } from "react-icons/gi";
+import { RiLoader2Fill } from "react-icons/ri";
 import '../../styles/image-download.css'
 
 type ImageDownloadButtonProps = {
@@ -95,7 +97,7 @@ export default function ImageDownloadButton({
           void handleDownload()
         }}
       >
-        {isSaving ? '保存準備中...' : '↓ PNG保存'}
+        {isSaving ? <RiLoader2Fill />  : <GiSaveArrow />}
       </button>
 
       {/* 保存エラー */}

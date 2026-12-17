@@ -138,7 +138,7 @@ body,
   font-weight: bold;
   border: none;
   border-radius: 5px;
-  padding: 10px 16px;
+  padding: 12px 16px;
   cursor: pointer;
 }
 
@@ -152,7 +152,7 @@ body,
 /* 実行メッセージ */
 .execution-message {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* 操作ロック中のメッセージ */
