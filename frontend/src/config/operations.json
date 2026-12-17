@@ -88,7 +88,7 @@
       ],
       "params": {
         "ratio": {
-          "type": "number",
+          "type": "integer",
           "label": "倍率（%）",
           "min": 0,
           "max": 200,
@@ -116,7 +116,7 @@
       ],
       "params": {
         "angle": {
-          "type": "number",
+          "type": "integer",
           "label": "回転角度（度）",
           "min": -360,
           "max": 360,
@@ -144,7 +144,7 @@
       ],
       "params": {
         "percentage": {
-          "type": "number",
+          "type": "integer",
           "label": "彩度（%）",
           "min": 0,
           "max": 200,
@@ -172,7 +172,7 @@
       ],
       "params": {
         "percentage": {
-          "type": "number",
+          "type": "integer",
           "label": "明度（%）",
           "min": 0,
           "max": 200,

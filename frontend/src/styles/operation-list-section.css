@@ -1,0 +1,44 @@
+.workspace-sidebar {
+  min-height: 0;
+}
+
+/* 一覧以外のセクションは、内容に必要な高さを保つ */
+.workspace-sidebar > :not(.operation-list-section) {
+  flex-shrink: 0;
+}
+
+/* 一覧が長いときは、このセクションを残りの高さに収める */
+.workspace-sidebar > .operation-list-section {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.operation-list-section > .sidebar-section-content:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.operation-list-section > h2,
+.operation-list-section .sidebar-search {
+  flex-shrink: 0;
+}
+
+/* スクロールするのは処理ボタンを囲む領域 */
+.operation-list-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.operation-list-scroll > .sidebar-node-button {
+  flex-shrink: 0;
+}
+
+.operation-list-scroll:focus-visible {
+  outline: 2px solid var(--accent-color, #2563eb);
+  outline-offset: -2px;
+}

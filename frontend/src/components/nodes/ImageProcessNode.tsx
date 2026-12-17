@@ -2,25 +2,14 @@ import { useEffect, useState } from 'react'
 import { Handle, Position, useUpdateNodeInternals } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 
-import ImageDownloadButton from '@/components/nodes/ImageDownloadButton'
+import type { ImageProcessNodeType } from '@/types/node.types'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
-import type { ImageProcessNodeType, ProcessStatus } from '@/types/node.types'
+import ImageDownloadButton from '@/components/nodes/ImageDownloadButton'
 
 import '@/styles/node-collapse.css'
 import '@/styles/node-parameters-compact.css'
 
-const statusLabels: Record<ProcessStatus, string> = {
-  idle: '未実行',
-  waiting: '実行待ち',
-  running: '処理中…',
-  success: '処理完了',
-  error: '処理失敗',
-}
-
-export default function ImageProcessNode({
-  id,
-  data,
-}: NodeProps<ImageProcessNodeType>) {
+export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNodeType>) {
   const { isRunning, setParameterValue } = useWorkspace()
   const [isExpanded, setIsExpanded] = useState(false)
   const operation = data.operation
@@ -29,17 +18,7 @@ export default function ImageProcessNode({
 
   useEffect(() => {
     updateNodeInternals(id)
-  }, [
-    id,
-    operation,
-    data.status,
-    data.error,
-    data.imageBase64,
-    data.paramValues,
-    isRunning,
-    isExpanded,
-    updateNodeInternals,
-  ])
+  }, [id, operation, data.imageBase64, data.paramValues, isRunning, isExpanded, updateNodeInternals])
 
   const hasModifiedParameters = parameters.some(([key, param]) => {
     const defaultValue = String(param.default)
@@ -53,18 +32,12 @@ export default function ImageProcessNode({
   }
 
   return (
-    <div
-      className={`image-node process-node status-${data.status} ${
-        isExpanded ? 'process-node-expanded' : 'process-node-collapsed'
-      }`}
-    >
+    <div className={`image-node process-node status-${data.status} ${isExpanded ? 'process-node-expanded' : 'process-node-collapsed'}`}>
       <div className="node-header">{operation.label}</div>
 
       <div className="node-content nodrag nopan">
-        <div className="process-node-summary">
-          <div className="process-status">{statusLabels[data.status]}</div>
-
-          {parameters.length > 0 ? (
+        {parameters.length > 0 && (
+          <div className="process-node-summary process-node-settings">
             <button
               type="button"
               className="parameter-toggle nodrag nopan"
@@ -76,27 +49,16 @@ export default function ImageProcessNode({
                 setIsExpanded((previous) => !previous)
               }}
             >
-              {hasModifiedParameters && (
-                <span className="parameter-modified-indicator" aria-hidden="true">
-                  ●{' '}
-                </span>
-              )}
+              {hasModifiedParameters && <span className="parameter-modified-indicator" aria-hidden="true">● </span>}
               設定 {isExpanded ? '▲' : '▼'}
             </button>
-          ) : (
-            <span className="no-parameters">設定なし</span>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="node-inputs">
           {operation.inputs.map((input) => (
             <div key={input.id} className="node-port-row">
-              <Handle
-                id={input.id}
-                type="target"
-                position={Position.Left}
-                isConnectable={!isRunning}
-              />
+              <Handle id={input.id} type="target" position={Position.Left} isConnectable={!isRunning} />
               <span>{input.label}{input.required && ' *'}</span>
             </div>
           ))}
@@ -122,7 +84,6 @@ export default function ImageProcessNode({
                 (type !== 'integer' || Number.isInteger(numericValue)) &&
                 numericValue >= param.min &&
                 numericValue <= param.max
-
               const configuredStep =
                 'step' in param && typeof param.step === 'number' && param.step > 0
                   ? param.step
@@ -135,18 +96,14 @@ export default function ImageProcessNode({
                   <label className="compact-parameter-label">
                     <span>{param.label}</span>
                     <input
-                      className={`parameter-input nodrag nopan nowheel ${
-                        isValid ? '' : 'parameter-invalid'
-                      }`}
+                      className={`parameter-input nodrag nopan nowheel ${isValid ? '' : 'parameter-invalid'}`}
                       type="number"
                       min={param.min}
                       max={param.max}
                       step={step}
                       value={currentValue}
                       aria-invalid={!isValid}
-                      onChange={(event) =>
-                        setParameterValue(id, key, event.target.value)
-                      }
+                      onChange={(event) => setParameterValue(id, key, event.target.value)}
                     />
                   </label>
 
@@ -160,9 +117,7 @@ export default function ImageProcessNode({
                       max={param.max}
                       step={step}
                       value={sliderValue}
-                      onChange={(event) =>
-                        setParameterValue(id, key, event.target.value)
-                      }
+                      onChange={(event) => setParameterValue(id, key, event.target.value)}
                     />
                     <span aria-hidden="true">{param.max}</span>
                   </div>
@@ -194,8 +149,6 @@ export default function ImageProcessNode({
           </div>
         )}
 
-        {data.error && <p className="node-error">{data.error}</p>}
-
         <div className="image-preview">
           {data.imageBase64 ? (
             <img
@@ -205,28 +158,20 @@ export default function ImageProcessNode({
               onLoad={() => updateNodeInternals(id)}
             />
           ) : (
-            <p>{data.status === 'running' ? '画像処理中…' : '処理結果なし'}</p>
+            <p>処理結果なし</p>
           )}
         </div>
 
         <div className="process-node-footer">
           <div style={{ pointerEvents: 'auto' }}>
-            <ImageDownloadButton
-              imageSource={data.imageBase64}
-              fileName={`${operation.type}.png`}
-            />
+            <ImageDownloadButton imageSource={data.imageBase64} fileName={`${operation.type}.png`} />
           </div>
 
           <div className="node-outputs">
             {operation.outputs.map((output) => (
               <div key={output.id} className="node-port-row output-port-row">
                 <span>{output.label}</span>
-                <Handle
-                  id={output.id}
-                  type="source"
-                  position={Position.Right}
-                  isConnectable={!isRunning}
-                />
+                <Handle id={output.id} type="source" position={Position.Right} isConnectable={!isRunning} />
               </div>
             ))}
           </div>

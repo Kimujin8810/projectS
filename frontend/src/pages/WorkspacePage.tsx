@@ -1,7 +1,5 @@
-// ワークスペースの状態管理と画面表示
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-
 import {
   addEdge,
   Background,
@@ -12,57 +10,32 @@ import {
   useEdgesState,
   useNodesState,
 } from '@xyflow/react'
-import type {
-  Connection,
-  Edge,
-  NodeProps,
-  NodeTypes,
-  OnEdgesChange,
-  OnNodesChange,
-} from '@xyflow/react'
+import type { Connection, Edge, NodeProps, NodeTypes, OnEdgesChange, OnNodesChange } from '@xyflow/react'
 
+import operationsJson from '@/config/operations.json'
 import ImageInputNode from '@/components/nodes/ImageInputNode'
 import ImageProcessNode from '@/components/nodes/ImageProcessNode'
 import WorkspaceSidebar from '@/components/workspace/WorkspaceSidebar'
-import operationsJson from '@/config/operations.json'
 import { WorkspaceContext, useWorkspace } from '@/contexts/WorkspaceContext'
-import { startLiveFlow } from '@/services/liveFlowExecutor'
+import { getLiveFlowError, startLiveFlow } from '@/services/liveFlowExecutor'
 import type { LiveFlowRun } from '@/services/liveFlowExecutor'
-import type {
-  AppNode,
-  ImageInputNodeType,
-  ImageProcessNodeData,
-  ImageProcessNodeType,
-} from '@/types/node.types'
-import type {
-  OperationCatalog,
-  OperationDefinition,
-} from '@/types/operation.types'
+import type { AppNode, ImageInputNodeType, ImageProcessNodeData, ImageProcessNodeType } from '@/types/node.types'
+import type { OperationCatalog, OperationDefinition } from '@/types/operation.types'
 
 import '@xyflow/react/dist/style.css'
 import '@/styles/workspace.css'
 import '@/styles/node-delete.css'
 import '@/styles/workspace-layout.css'
+import '@/styles/workspace-run-panel.css'
 
-// 画像処理定義
-const operationCatalog = operationsJson as OperationCatalog
-const operations = operationCatalog.operations
+const { operations } = operationsJson as OperationCatalog
 
-type NodeWithDeleteButtonProps = {
-  nodeId: string
-  children: ReactNode
-}
-
-function NodeWithDeleteButton({
-  nodeId,
-  children,
-}: NodeWithDeleteButtonProps) {
+function NodeWithDeleteButton({ nodeId, children }: { nodeId: string; children: ReactNode }) {
   const { isRunning, deleteNode } = useWorkspace()
 
   return (
     <div className="node-with-delete">
       {children}
-
       <button
         type="button"
         className="node-delete-button nodrag nopan"
@@ -106,26 +79,36 @@ const nodeTypes: NodeTypes = {
 export default function WorkspacePage() {
   const [workspaceTitle, setWorkspaceTitle] = useState('無題のワークスペース')
   const [workspaceDescription, setWorkspaceDescription] = useState('')
-
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
-
   const [isRunning, setIsRunning] = useState(false)
   const [isStopping, setIsStopping] = useState(false)
-  const [message, setMessage] = useState('')
+  const [runError, setRunError] = useState('')
+  const [renderDetail, setRenderDetail] = useState('')
+  const [failedNodeIds, setFailedNodeIds] = useState<ReadonlySet<string>>(() => new Set())
 
   const runningRef = useRef(false)
   const stoppingRef = useRef(false)
   const liveRunRef = useRef<LiveFlowRun | null>(null)
-
   const hasSelectedNodes = nodes.some((node) => node.selected)
 
-  // 実行中のセッションに、変更後のパラメータを渡す。
+  const displayNodes = useMemo(() => {
+    if (failedNodeIds.size === 0) return nodes
+
+    return nodes.map((node) => {
+      if (node.type !== 'imageInput' || !failedNodeIds.has(node.id)) return node
+
+      return {
+        ...node,
+        style: { ...node.style, outline: '2px solid #ff0000', borderRadius: 8 },
+      }
+    })
+  }, [nodes, failedNodeIds])
+
   useEffect(() => {
     liveRunRef.current?.update(nodes)
   }, [nodes])
 
-  // ページを離れる場合もセッションを停止する。
   useEffect(() => {
     return () => {
       const run = liveRunRef.current
@@ -139,22 +122,14 @@ export default function WorkspacePage() {
     if (runningRef.current) return
 
     const id = crypto.randomUUID()
-
     setNodes((previous) => {
       const newNode: ImageInputNodeType = {
         id,
         type: 'imageInput',
-        position: {
-          x: 50,
-          y: 50 + previous.length * 30,
-        },
+        position: { x: 50, y: 50 + previous.length * 30 },
         dragHandle: '.node-header',
-        data: {
-          label: '画像入力',
-          imageBase64: '',
-        },
+        data: { label: '画像入力', imageBase64: '' },
       }
-
       return [...previous, newNode]
     })
   }
@@ -164,20 +139,14 @@ export default function WorkspacePage() {
 
     const id = crypto.randomUUID()
     const paramValues = Object.fromEntries(
-      Object.entries(operation.params).map(([key, param]) => [
-        key,
-        String(param.default),
-      ])
+      Object.entries(operation.params).map(([key, param]) => [key, String(param.default)])
     )
 
     setNodes((previous) => {
       const newNode: ImageProcessNodeType = {
         id,
         type: 'imageProcess',
-        position: {
-          x: 400,
-          y: 50 + previous.length * 30,
-        },
+        position: { x: 400, y: 50 + previous.length * 30 },
         dragHandle: '.node-header',
         data: {
           label: operation.label,
@@ -189,52 +158,32 @@ export default function WorkspacePage() {
           error: '',
         },
       }
-
       return [...previous, newNode]
     })
   }
 
   const deleteNodesByIds = useCallback(
     (ids: string[]) => {
-      if (runningRef.current) return
+      if (runningRef.current || ids.length === 0) return
 
-      const deletedNodeIds = new Set(ids)
-      if (deletedNodeIds.size === 0) return
-
-      setNodes((previous) =>
-        previous.filter((node) => !deletedNodeIds.has(node.id))
-      )
-
-      setEdges((previous) =>
-        previous.filter(
-          (edge) =>
-            !deletedNodeIds.has(edge.source) &&
-            !deletedNodeIds.has(edge.target)
-        )
-      )
+      const deletedIds = new Set(ids)
+      setNodes((previous) => previous.filter((node) => !deletedIds.has(node.id)))
+      setEdges((previous) => previous.filter(
+        (edge) => !deletedIds.has(edge.source) && !deletedIds.has(edge.target)
+      ))
     },
     [setNodes, setEdges]
   )
 
-  const deleteNode = useCallback(
-    (id: string) => {
-      deleteNodesByIds([id])
-    },
-    [deleteNodesByIds]
-  )
+  const deleteNode = useCallback((id: string) => deleteNodesByIds([id]), [deleteNodesByIds])
 
   const deleteSelectedNodes = () => {
-    const selectedNodeIds = nodes
-      .filter((node) => node.selected)
-      .map((node) => node.id)
-
-    deleteNodesByIds(selectedNodeIds)
+    deleteNodesByIds(nodes.filter((node) => node.selected).map((node) => node.id))
   }
 
   const onConnect = useCallback(
     (connection: Connection) => {
       if (runningRef.current) return
-
       setEdges((previous) => addEdge(connection, previous))
     },
     [setEdges]
@@ -244,13 +193,9 @@ export default function WorkspacePage() {
     (changes) => {
       if (runningRef.current) {
         for (const change of changes.toArray()) {
-          // 実行中も、ノードのサイズ計測は許可する。
-          if (change.type !== 'dimensions') {
-            changes.remove(change)
-          }
+          if (change.type !== 'dimensions') changes.remove(change)
         }
       }
-
       onNodesChange(changes)
     },
     [onNodesChange]
@@ -259,7 +204,6 @@ export default function WorkspacePage() {
   const handleEdgesChange: OnEdgesChange<Edge> = useCallback(
     (changes) => {
       if (runningRef.current) return
-
       onEdgesChange(changes)
     },
     [onEdgesChange]
@@ -271,147 +215,146 @@ export default function WorkspacePage() {
     (id: string, imageBase64: string) => {
       if (runningRef.current) return
 
-      setNodes((previous) =>
-        previous.map((node) => {
-          if (node.id !== id || node.type !== 'imageInput') return node
-
-          return {
-            ...node,
-            data: { ...node.data, imageBase64 },
-          }
-        })
-      )
+      setNodes((previous) => previous.map((node) => {
+        if (node.id !== id || node.type !== 'imageInput') return node
+        return { ...node, data: { ...node.data, imageBase64 } }
+      }))
     },
     [setNodes]
   )
 
   const updateProcessNode = useCallback(
     (id: string, data: Partial<ImageProcessNodeData>) => {
-      setNodes((previous) =>
-        previous.map((node) => {
-          if (node.id !== id || node.type !== 'imageProcess') return node
-
-          return {
-            ...node,
-            data: { ...node.data, ...data },
-          }
-        })
-      )
+      setNodes((previous) => previous.map((node) => {
+        if (node.id !== id || node.type !== 'imageProcess') return node
+        return { ...node, data: { ...node.data, ...data } }
+      }))
     },
     [setNodes]
   )
 
   const setParameterValue = useCallback(
     (id: string, key: string, value: string) => {
-      setNodes((previous) =>
-        previous.map((node) => {
-          if (node.id !== id || node.type !== 'imageProcess') return node
+      setNodes((previous) => previous.map((node) => {
+        if (node.id !== id || node.type !== 'imageProcess') return node
 
-          return {
-            ...node,
-            data: {
-              ...node.data,
-              paramValues: { ...node.data.paramValues, [key]: value },
-            },
-          }
-        })
-      )
+        return {
+          ...node,
+          data: {
+            ...node.data,
+            paramValues: { ...node.data.paramValues, [key]: value },
+          },
+        }
+      }))
     },
     [setNodes]
   )
 
-  const stopLiveFlow = async (status: string) => {
+  const stopLiveFlow = async () => {
     const run = liveRunRef.current
     if (!run) return
 
-    // 停止直後から、パラメータ変更をセッションに渡さない。
     liveRunRef.current = null
     runningRef.current = false
     stoppingRef.current = true
     setIsRunning(false)
     setIsStopping(true)
-    setMessage(status)
 
-    setNodes((previous) =>
-      previous.map((node) => {
-        if (node.type !== 'imageProcess') return node
-        if (node.data.status !== 'running' && node.data.status !== 'waiting') {
-          return node
-        }
+    setNodes((previous) => previous.map((node) => {
+      if (node.type !== 'imageProcess') return node
+      if (node.data.status !== 'running' && node.data.status !== 'waiting') return node
 
-        const nextStatus = node.data.imageBase64 ? 'success' : 'idle'
-        return { ...node, data: { ...node.data, status: nextStatus } }
-      })
-    )
+      const nextStatus = node.data.imageBase64 ? 'success' : 'idle'
+      return { ...node, data: { ...node.data, status: nextStatus } }
+    }))
 
     try {
       await run.stop()
     } catch {
-      setMessage(`${status} セッションの削除に失敗しました。`)
+      setRunError((previous) =>
+        previous
+          ? `${previous} セッションの削除にも失敗しました。`
+          : 'セッションの削除に失敗しました。'
+      )
     } finally {
       stoppingRef.current = false
       setIsStopping(false)
     }
   }
 
+  const showRunError = (message: string, nodeIds: readonly string[]) => {
+    const affected = new Set(nodeIds)
+    setRunError(message)
+    setFailedNodeIds(affected)
+
+    if (affected.size === 0) return
+
+    setNodes((previous) => previous.map((node) => {
+      if (node.type !== 'imageProcess' || !affected.has(node.id)) return node
+
+      return {
+        ...node,
+        data: { ...node.data, status: 'error', error: message },
+      }
+    }))
+  }
+
   const handleExecute = () => {
     if (stoppingRef.current) return
 
     if (runningRef.current) {
-      void stopLiveFlow('実行を停止しました。')
+      void stopLiveFlow()
       return
     }
+
+    setRunError('')
+    setRenderDetail('')
+    setFailedNodeIds(new Set())
+    setNodes((previous) => previous.map((node) => {
+      if (node.type !== 'imageProcess' || node.data.status !== 'error') return node
+
+      const status = node.data.imageBase64 ? 'success' : 'idle'
+      return { ...node, data: { ...node.data, status, error: '' } }
+    }))
 
     try {
       liveRunRef.current = startLiveFlow(nodes, edges, {
         updateProcessNode,
-        onStatus: setMessage,
-        onError: (error) => {
-          void stopLiveFlow(error)
+        onStatus: setRenderDetail,
+        onError: (message, nodeIds) => {
+          showRunError(message, nodeIds)
+          void stopLiveFlow()
         },
       })
 
       runningRef.current = true
       setIsRunning(true)
-
-      setNodes((previous) =>
-        previous.map((node) => ({
-          ...node,
-          selected: false,
-          dragging: false,
-        }))
-      )
-
-      setEdges((previous) =>
-        previous.map((edge) => ({
-          ...edge,
-          selected: false,
-        }))
-      )
+      setNodes((previous) => previous.map((node) => ({ ...node, selected: false, dragging: false })))
+      setEdges((previous) => previous.map((edge) => ({ ...edge, selected: false })))
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : '実行を開始できませんでした'
-      )
+      const { message, nodeIds } = getLiveFlowError(error)
+      showRunError(message, nodeIds)
     }
   }
 
-  const executeLabel = isStopping
-    ? '停止処理中…'
-    : isRunning
-      ? '■ 実行停止'
-      : '▶ 実行'
+  const executeLabel = isStopping ? '停止処理中…' : isRunning ? '■ 実行停止' : '▶ 実行'
+  const processNodes = nodes.filter(
+    (node): node is ImageProcessNodeType => node.type === 'imageProcess'
+  )
+  const failedNode = processNodes.find((node) => node.data.status === 'error')
+  const visibleError = runError || (failedNode
+    ? `${failedNode.data.label}：${failedNode.data.error || '画像処理に失敗しました。'}`
+    : '')
+  const isProcessing = isRunning && processNodes.some(
+    (node) => node.data.status === 'waiting' || node.data.status === 'running'
+  )
+  const isComplete = processNodes.length > 0 && processNodes.every(
+    (node) => node.data.status === 'success'
+  )
+  const statusText = isProcessing ? '処理中…' : isComplete ? '処理完了' : ''
 
   return (
-    <WorkspaceContext.Provider
-      value={{
-        isRunning,
-        setInputImage,
-        setParameterValue,
-        deleteNode,
-      }}
-    >
+    <WorkspaceContext.Provider value={{ isRunning, setInputImage, setParameterValue, deleteNode }}>
       <div className="workspace-layout">
         <WorkspaceSidebar
           title={workspaceTitle}
@@ -426,7 +369,7 @@ export default function WorkspacePage() {
 
         <div className="workspace">
           <ReactFlow<AppNode, Edge>
-            nodes={nodes}
+            nodes={displayNodes}
             edges={edges}
             nodeTypes={nodeTypes}
             onNodesChange={handleNodesChange}
@@ -444,35 +387,40 @@ export default function WorkspacePage() {
             selectionKeyCode={isRunning ? null : 'Shift'}
             fitView
           >
-            <Panel position="top-right">
+            <Panel position="top-right" className="workspace-run-panel">
               <div className="workspace-execution-panel">
                 <div className="node-toolbar">
-                  <button
-                    type="button"
-                    className="delete-button"
-                    onClick={deleteSelectedNodes}
-                    disabled={isRunning || !hasSelectedNodes}
-                  >
-                    選択ノードを削除
-                  </button>
-
-                  <button
-                    type="button"
-                    className="execute-button"
-                    onClick={handleExecute}
-                    disabled={isStopping}
-                  >
+                  <button type="button" className="execute-button" onClick={handleExecute} disabled={isStopping}>
                     {executeLabel}
                   </button>
+                  <button type="button" className="delete-button" onClick={deleteSelectedNodes} disabled={isRunning || !hasSelectedNodes}>
+                    選択したノードを削除
+                  </button>
                 </div>
-
-                {message && (
-                  <div className="execution-message" role="status">
-                    {message}
-                  </div>
-                )}
               </div>
             </Panel>
+
+            {(visibleError || statusText) && (
+              <Panel position="top-left" className="workspace-run-panel">
+                <div className="workspace-execution-panel">
+                  {visibleError ? (
+                    <div className="execution-message workspace-run-status workspace-run-error" role="alert">
+                      {visibleError}
+                    </div>
+                  ) : (
+                    <div
+                      className={`execution-message workspace-run-status ${
+                        isProcessing ? 'workspace-run-processing' : 'workspace-run-complete'
+                      }`}
+                      role="status"
+                      title={isComplete ? renderDetail : undefined}
+                    >
+                      {statusText}
+                    </div>
+                  )}
+                </div>
+              </Panel>
+            )}
 
             <Background gap={20} size={1} />
             <Controls showInteractive={false} />

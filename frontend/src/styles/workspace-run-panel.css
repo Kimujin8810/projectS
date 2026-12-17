@@ -1,0 +1,70 @@
+.workspace-layout .workspace-run-panel {
+  max-width: calc(50% - 16px);
+}
+
+.workspace-run-panel .node-toolbar {
+  flex-wrap: wrap;
+}
+
+/* 文字と枠線は不透明、背景は透明度70% */
+.workspace-layout .workspace-execution-panel .workspace-run-status {
+  margin-top: 0;
+  font-weight: 600;
+  color: var(--status-color);
+  border-color: var(--status-color);
+  background-color: color-mix(in srgb, var(--status-color) 30%, transparent);
+}
+
+/* 処理中：原色の青 */
+.workspace-layout .workspace-execution-panel .workspace-run-processing {
+  --status-color: #0088ff;
+}
+
+/* 処理完了：原色の緑 */
+.workspace-layout .workspace-execution-panel .workspace-run-complete {
+  --status-color: #37ff00;
+}
+
+/* エラー：原色の赤 */
+.workspace-layout .workspace-execution-panel .workspace-run-error {
+  --status-color: #ff0000;
+}
+
+.workspace-layout .process-node-settings {
+  justify-content: flex-end;
+}
+
+.workspace-layout .react-flow__node .process-node.status-error {
+  outline: 2px solid var(--error-color, #dc2626);
+}
+
+.workspace-layout .react-flow__node.selected .process-node.status-error {
+  border-color: var(--error-color, #dc2626);
+  box-shadow: 0 0 0 2px var(--error-color, #dc2626);
+}
+
+/* ホワイトテーマ */
+html[data-theme="light"] .workspace-run-panel .workspace-run-processing {
+  --status-color: #1d4ed8;
+}
+
+html[data-theme="light"] .workspace-run-panel .workspace-run-complete {
+  --status-color: #07b449;
+}
+
+html[data-theme="light"] .workspace-run-panel .workspace-run-error {
+  --status-color: #b91c1c;
+}
+
+/* ダークテーマ */
+html[data-theme="dark"] .workspace-run-panel .workspace-run-processing {
+  --status-color: #559ff9;
+}
+
+html[data-theme="dark"] .workspace-run-panel .workspace-run-complete {
+  --status-color: #4ade80;
+}
+
+html[data-theme="dark"] .workspace-run-panel .workspace-run-error {
+  --status-color: #ff6b6b;
+}
