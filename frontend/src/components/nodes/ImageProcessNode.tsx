@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Handle, Position, useUpdateNodeInternals } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
-
+import { BsSliders } from "react-icons/bs";
 import type { ImageProcessNodeType } from '@/types/node.types'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import ImageDownloadButton from '@/components/nodes/ImageDownloadButton'
@@ -48,9 +48,10 @@ export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNod
                 event.stopPropagation()
                 setIsExpanded((previous) => !previous)
               }}
+              title='パラメータ設定'
             >
               {hasModifiedParameters && <span className="parameter-modified-indicator" aria-hidden="true">● </span>}
-              設定 {isExpanded ? '▲' : '▼'}
+              <BsSliders />
             </button>
           </div>
         )}

@@ -29,7 +29,7 @@ body,
 }
 
 /* 作業領域 */
-.workspace-layout > .workspace {
+.workspace-layout>.workspace {
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -77,40 +77,9 @@ body,
   font-weight: bold;
 }
 
-/* テキスト入力・説明欄 */
-.sidebar-field input,
-.sidebar-field textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px;
-
-  background-color: var(--input-background);
-  color: var(--text-color);
-
-  border: 1px solid var(--border-color);
-  border-radius: 5px;
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: normal;
-}
-
-/* 入力欄のフォーカス */
-.sidebar-field input:focus,
-.sidebar-field textarea:focus {
-  outline: none;
-  border-color: var(--accent-color);
-}
-
-/* プレースホルダー */
-.sidebar-field input::placeholder,
-.sidebar-field textarea::placeholder {
-  color: var(--muted-color);
-}
-
 /* 説明欄 */
 .sidebar-field textarea {
-  min-height: 120px;
+  min-height: 100px;
   resize: vertical;
 }
 
@@ -201,6 +170,25 @@ body,
 /* ファイル選択ボタン */
 .workspace-layout input[type="file"] {
   color: var(--muted-color);
+}
+
+/* 画像入力ブロックのタップ領域の位置 */
+.workspace-layout .input-node .image-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 220px;
+  margin: 8px auto;
+  box-sizing: border-box;
+}
+
+/* 選択した画像の位置 */
+.workspace-layout .input-node .image-preview>img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .workspace-layout input[type="file"]::file-selector-button {
@@ -409,4 +397,39 @@ body,
   border: 1px solid var(--border-color);
   border-radius: 6px;
   overflow: hidden;
+}
+
+/* ワークスペース名・説明欄・処理検索 */
+.sidebar-field input,
+.sidebar-field textarea,
+.workspace-sidebar .sidebar-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.workspace-sidebar .sidebar-search {
+  font-size: 13px;
+}
+
+/* フォーカス時の枠線 */
+.sidebar-field input:focus,
+.sidebar-field textarea:focus,
+.workspace-sidebar .sidebar-search:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+/* プレースホルダー */
+.sidebar-field input::placeholder,
+.sidebar-field textarea::placeholder,
+.workspace-sidebar .sidebar-search::placeholder {
+  color: var(--muted-color);
 }

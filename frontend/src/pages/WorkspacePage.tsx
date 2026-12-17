@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { FaRegTrashAlt } from "react-icons/fa";
+import { FaStop } from "react-icons/fa";
+import { RiLoader2Fill } from "react-icons/ri";
+import { BiSolidRightArrow } from "react-icons/bi";
 import {
   addEdge,
   Background,
@@ -337,7 +341,7 @@ export default function WorkspacePage() {
     }
   }
 
-  const executeLabel = isStopping ? '停止処理中…' : isRunning ? '■ 実行停止' : '▶ 実行'
+  const executeLabel = isStopping ? <RiLoader2Fill /> : isRunning ? <FaStop /> : <BiSolidRightArrow />
   const processNodes = nodes.filter(
     (node): node is ImageProcessNodeType => node.type === 'imageProcess'
   )
@@ -390,11 +394,17 @@ export default function WorkspacePage() {
             <Panel position="top-right" className="workspace-run-panel">
               <div className="workspace-execution-panel">
                 <div className="node-toolbar">
-                  <button type="button" className="execute-button" onClick={handleExecute} disabled={isStopping}>
+                  <button
+                    type="button"
+                    className="execute-button"
+                    onClick={handleExecute}
+                    disabled={isStopping}
+                    title={isStopping ? '実行停止中' : isRunning ? '実行中' : '実行'}
+                  >
                     {executeLabel}
                   </button>
-                  <button type="button" className="delete-button" onClick={deleteSelectedNodes} disabled={isRunning || !hasSelectedNodes}>
-                    選択したノードを削除
+                  <button type="button" className="delete-button" onClick={deleteSelectedNodes} disabled={isRunning || !hasSelectedNodes} title={'選択したノードを削除'}>
+                    <FaRegTrashAlt />
                   </button>
                 </div>
               </div>
@@ -409,9 +419,8 @@ export default function WorkspacePage() {
                     </div>
                   ) : (
                     <div
-                      className={`execution-message workspace-run-status ${
-                        isProcessing ? 'workspace-run-processing' : 'workspace-run-complete'
-                      }`}
+                      className={`execution-message workspace-run-status ${isProcessing ? 'workspace-run-processing' : 'workspace-run-complete'
+                        }`}
                       role="status"
                       title={isComplete ? renderDetail : undefined}
                     >
