@@ -94,7 +94,7 @@ body,
   border: 1px solid var(--border-color);
   border-radius: 5px;
 
-  text-align: left;
+  text-align: center;
   font-size: 14px;
   cursor: pointer;
 
@@ -106,9 +106,43 @@ body,
   border-color: var(--accent-color);
 }
 
+.sidebar-add-operation-button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  align-items: center;
+  text-align: center;
+}
+
+.sidebar-node-button-icon {
+  grid-column: 1;
+  justify-self: start;
+  font-size: 20px;
+}
+
+.sidebar-node-button-label {
+  grid-column: 2 / 4;
+  justify-self: center;
+}
+
 .sidebar-node-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.workspace-save-button {
+  display: grid;
+  width: 44px;
+  height: 40px;
+  place-items: center;
+  align-self: flex-end;
+  padding: 8px;
+  font-size: 20px;
+}
+
+.workspace-save-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
 }
 
 /* ノード本体 */

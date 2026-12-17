@@ -2,7 +2,8 @@
 .workspace-sidebar .sidebar-section-toggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 8px;
 
   width: 100%;
   padding: 6px 4px;
@@ -18,6 +19,10 @@
   text-align: left;
 
   cursor: pointer;
+}
+
+.workspace-sidebar .sidebar-section-toggle span:last-child {
+  margin-left: auto;
 }
 
 /* マウスを重ねたとき */
