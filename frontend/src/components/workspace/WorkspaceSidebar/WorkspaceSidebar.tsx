@@ -1,12 +1,13 @@
 // ワークスペースのコンポーネント
 import type { OperationDefinition } from '@/types/operation.types'
-import SettingDisplay from './SettingDisplay'
+import Settings from './Settings'
 import WorkspaceInfo from './WorkspaceInfo'
 import ImageInputSection from './ImageInputSection'
 import OperationListSection from './OperationListSection'
 
 import '@/styles/sidebar-collapse.css'
 import '@/styles/workspace-theme.css'
+import '@/styles/sidebar-settings.css'
 
 
 type WorkspaceSidebarProps = {
@@ -32,8 +33,6 @@ export default function WorkspaceSidebar({
 }: WorkspaceSidebarProps) {
   return (
     <aside className="workspace-sidebar">
-      {/* 表示設定 */}
-      <SettingDisplay />
 
       {/* ワークスペース情報 */}
       <WorkspaceInfo
@@ -53,6 +52,10 @@ export default function WorkspaceSidebar({
         isRunning={isRunning}
         onAddProcessNode={onAddProcessNode}
       />
+
+      {/* 設定 */}
+      <Settings />
+
     </aside>
   )
 }

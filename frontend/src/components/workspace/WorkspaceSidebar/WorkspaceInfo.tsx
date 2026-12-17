@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
+import { BsCloudCheck, BsCloudUpload } from 'react-icons/bs'
+import { BsPersonWorkspace } from 'react-icons/bs'
 
 import type { Edge } from '@xyflow/react'
 
@@ -37,6 +39,8 @@ function WorkspaceInfo({
   // message：保存成功や保存失敗など、ユーザーに表示するメッセージを管理
   const [isSaving, setIsSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [isExpanded, setIsExpanded] = useState(true)
+  const sectionId = useId()
 
   // ワークスペースの保存
   const handleSave = async () => {
@@ -82,8 +86,25 @@ function WorkspaceInfo({
 
   return (
     <section className="sidebar-section">
-      <h2>ワークスペース情報</h2>
+      <h2>
+        <button
+          type="button"
+          className="sidebar-section-toggle"
+          aria-expanded={isExpanded}
+          aria-controls={sectionId}
+          onClick={() => setIsExpanded((expanded) => !expanded)}
+        >
+          <BsPersonWorkspace aria-hidden="true" />
+          <span>ワークスペース情報</span>
+          <span aria-hidden="true">{isExpanded ? '▲' : '▼'}</span>
+        </button>
+      </h2>
 
+      <div
+        id={sectionId}
+        className="sidebar-section-content"
+        hidden={!isExpanded}
+      >
       <label className="sidebar-field">
         ワークスペース名
 
@@ -116,20 +137,24 @@ function WorkspaceInfo({
         />
       </label>
 
-      <button
-        type="button"
-        className="sidebar-node-button"
-        disabled={isSaving}
-        onClick={handleSave}
-      >
-        {isSaving ? '保存中…' : 'ワークスペースを保存'}
-      </button>
-
       {message && (
         <div role="status">
           {message}
         </div>
       )}
+      <div className="workspace-save-actions">
+        <button
+          type="button"
+          className="sidebar-node-button workspace-save-button"
+          disabled={isSaving}
+          onClick={handleSave}
+          aria-label={isSaving ? 'ワークスペースを保存中' : 'ワークスペースを保存'}
+          title={isSaving ? '保存中…' : 'ワークスペースを保存'}
+        >
+          {isSaving ? <BsCloudUpload aria-hidden="true" /> : <BsCloudCheck aria-hidden="true" />}
+        </button>
+      </div>
+      </div>
     </section>
   )
 }

@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
+import { BsPlus } from 'react-icons/bs'
 
 type ImageInputSectionProps = {
   isRunning: boolean
@@ -20,11 +21,12 @@ export default function ImageInputSection({
       >
         <button
           type="button"
-          className="sidebar-node-button"
+          className="sidebar-node-button sidebar-add-operation-button"
           disabled={isRunning}
           onClick={onAddImageNode}
         >
-          ＋ 画像入力
+          <BsPlus className="sidebar-node-button-icon" aria-hidden="true" />
+          <span className="sidebar-node-button-label">画像入力</span>
         </button>
       </div>
     </section>

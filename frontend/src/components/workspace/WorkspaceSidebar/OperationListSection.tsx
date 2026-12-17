@@ -1,4 +1,6 @@
 import { useId, useState } from 'react'
+import { BsPlus } from 'react-icons/bs'
+import { FaListUl } from 'react-icons/fa'
 
 import type { OperationDefinition } from '@/types/operation.types'
 import '@/styles/operation-list-section.css'
@@ -36,6 +38,7 @@ export default function OperationListSection({
           aria-controls={sectionId}
           onClick={() => setIsExpanded((previous) => !previous)}
         >
+          <FaListUl aria-hidden="true"  />
           <span>画像処理一覧</span>
           <span aria-hidden="true">{isExpanded ? '▲' : '▼'}</span>
         </button>
@@ -66,11 +69,12 @@ export default function OperationListSection({
             <button
               key={operation.type}
               type="button"
-              className="sidebar-node-button"
+              className="sidebar-node-button sidebar-add-operation-button"
               disabled={isRunning}
               onClick={() => onAddProcessNode(operation)}
             >
-              ＋ {operation.label}
+              <BsPlus className="sidebar-node-button-icon" aria-hidden="true" />
+              <span className="sidebar-node-button-label">{operation.label}</span>
             </button>
           ))}
 
