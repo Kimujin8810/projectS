@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { BsPlus } from 'react-icons/bs'
 import { FaListUl } from 'react-icons/fa'
 
@@ -6,12 +6,14 @@ import type { OperationDefinition } from '@/types/operation.types'
 import '@/styles/operation-list-section.css'
 
 type OperationListSectionProps = {
+  children?: ReactNode
   operations: OperationDefinition[]
   isRunning: boolean
   onAddProcessNode: (operation: OperationDefinition) => void
 }
 
 export default function OperationListSection({
+  children,
   operations,
   isRunning,
   onAddProcessNode,
@@ -49,6 +51,8 @@ export default function OperationListSection({
         className="sidebar-section-content"
         hidden={!isExpanded}
       >
+        {/* 画像入力は検索結果にかかわらず、一覧の先頭に表示する。 */}
+        {children}
         <input
           id={searchId}
           type="search"
