@@ -12,7 +12,7 @@ import type {
   CreateRenderResponseType,
   CreateSessionRequestType,
   CreateSessionResponseType,
-} from '../types/api.sessions.types'
+} from '../shared/types/api.sessions.types'
 
 type ParameterControl = {
   nodeId: string

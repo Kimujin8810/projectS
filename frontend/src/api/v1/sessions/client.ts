@@ -4,7 +4,7 @@ import type {
      CreateSessionRequestType, 
      CreateRenderRequestType,
      CreateRenderResponseType
-} from "@/types/api.sessions.types";
+} from "@/shared/types/api.sessions.types";
 
 const PREFIX = "/api/v1/sessions"
 

@@ -7,7 +7,7 @@ import type {
     GetModuleResponseType,
     UpdateModuleRequestType,
     UpdateModuleResponseType,
-} from "@/types/api.db.types";
+} from "@/shared/types/api.db.types";
 
 const PREFIX = "/api/v1/modules"
 

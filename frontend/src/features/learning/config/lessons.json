@@ -1,0 +1,660 @@
+{
+  "lessons": [
+    {
+      "id": "binarization",
+      "title": "二値化",
+      "cardTitle": "明るい部分だけを残す",
+      "description": "グレースケールに変換してから、二値化の閾値を変更し、残る領域を比較します。",
+      "category": "intro",
+      "imageFile": "binarization-input.png",
+      "previewFile": "binarization-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "grayscale"
+          },
+          {
+            "id": "n2",
+            "type": "threshold",
+            "params": {
+              "threshold": 180
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e1",
+            "source": "n1",
+            "target": "n2",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          },
+          {
+            "id": "n2",
+            "position": {
+              "x": 680,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.83
+        }
+      }
+    },
+    {
+      "id": "grayscale",
+      "title": "グレースケール",
+      "cardTitle": "色の明るさを比べる",
+      "description": "色の違いを明るさだけで表現するグレースケールを学びます。",
+      "category": "intro",
+      "imageFile": "grayscale-input.png",
+      "previewFile": "grayscale-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "grayscale"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.9
+        }
+      }
+    },
+    {
+      "id": "edge-extraction",
+      "title": "エッジ抽出",
+      "cardTitle": "図形の輪郭を取り出す",
+      "description": "画像の明るさが急に変わる箇所を抽出し、輪郭を観察します。",
+      "category": "basic",
+      "imageFile": "edge-extraction-input.png",
+      "previewFile": "edge-extraction-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "grayscale"
+          },
+          {
+            "id": "n2",
+            "type": "edge_extraction"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e1",
+            "source": "n1",
+            "target": "n2",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          },
+          {
+            "id": "n2",
+            "position": {
+              "x": 680,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.83
+        }
+      }
+    },
+    {
+      "id": "contrast",
+      "title": "コントラスト強調",
+      "cardTitle": "薄い模様を見やすくする",
+      "description": "コントラストの倍率を変えて、模様の見え方を比較します。",
+      "category": "basic",
+      "imageFile": "contrast-input.png",
+      "previewFile": "contrast-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "contrast",
+            "params": {
+              "ratio": 200
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.9
+        }
+      }
+    },
+    {
+      "id": "hue",
+      "title": "色相回転",
+      "cardTitle": "写真の色合いを変える",
+      "description": "色相の角度を調整し、色の変化を観察します。",
+      "category": "basic",
+      "imageFile": "hue-input.png",
+      "previewFile": "hue-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "bgr_to_hls"
+          },
+          {
+            "id": "n2",
+            "type": "rotate_hue",
+            "params": {
+              "angle": 120
+            }
+          },
+          {
+            "id": "n3",
+            "type": "hls_to_bgr",
+            "params": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e1",
+            "source": "n1",
+            "target": "n2",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e2",
+            "source": "n2",
+            "target": "n3",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          },
+          {
+            "id": "n2",
+            "position": {
+              "x": 680,
+              "y": 0
+            }
+          },
+          {
+            "id": "n3",
+            "position": {
+              "x": 1020,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.9
+        }
+      }
+    },
+    {
+      "id": "saturation",
+      "title": "彩度調整",
+      "cardTitle": "色の鮮やかさを変える",
+      "description": "彩度を調整し、色の鮮やかさの変化を観察します。",
+      "category": "basic",
+      "imageFile": "saturation-input.png",
+      "previewFile": "saturation-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "bgr_to_hls"
+          },
+          {
+            "id": "n2",
+            "type": "adjust_saturation",
+            "params": {
+              "percentage": 150
+            }
+          },
+          {
+            "id": "n3",
+            "type": "hls_to_bgr"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e1",
+            "source": "n1",
+            "target": "n2",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e2",
+            "source": "n2",
+            "target": "n3",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          },
+          {
+            "id": "n2",
+            "position": {
+              "x": 680,
+              "y": 0
+            }
+          },
+          {
+            "id": "n3",
+            "position": {
+              "x": 1020,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.9
+        }
+      }
+    },
+    {
+      "id": "lightness",
+      "title": "明度調整",
+      "cardTitle": "写真の明るさを変える",
+      "description": "明度を調整し、画像全体の明るさの変化を観察します。",
+      "category": "basic",
+      "imageFile": "lightness-input.png",
+      "previewFile": "lightness-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "bgr_to_hls"
+          },
+          {
+            "id": "n2",
+            "type": "adjust_lightness",
+            "params": {
+              "percentage": 150
+            }
+          },
+          {
+            "id": "n3",
+            "type": "hls_to_bgr"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e1",
+            "source": "n1",
+            "target": "n2",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e2",
+            "source": "n2",
+            "target": "n3",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          },
+          {
+            "id": "n2",
+            "position": {
+              "x": 680,
+              "y": 0
+            }
+          },
+          {
+            "id": "n3",
+            "position": {
+              "x": 1020,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.9
+        }
+      }
+    },
+    {
+      "id": "line-detection",
+      "title": "直線検出",
+      "cardTitle": "直線を見つける",
+      "description": "平滑化・エッジ抽出・ハフ変換を通じて、直線検出の条件を調整します。",
+      "category": "applied",
+      "imageFile": "line-input.png",
+      "previewFile": "line-output.png",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "type": "imageInput"
+          },
+          {
+            "id": "n1",
+            "type": "grayscale"
+          },
+          {
+            "id": "n2",
+            "type": "gaussian_blur"
+          },
+          {
+            "id": "n3",
+            "type": "edge_extraction"
+          },
+          {
+            "id": "n4",
+            "type": "threshold"
+          },
+          {
+            "id": "n5",
+            "type": "hough_transform"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e0",
+            "source": "n0",
+            "target": "n1",
+            "sourceHandle": "image-output",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e1",
+            "source": "n1",
+            "target": "n2",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e2",
+            "source": "n2",
+            "target": "n3",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e3",
+            "source": "n3",
+            "target": "n4",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          },
+          {
+            "id": "e4",
+            "source": "n4",
+            "target": "n5",
+            "sourceHandle": "image",
+            "targetHandle": "input"
+          }
+        ]
+      },
+      "layout": {
+        "positions": [
+          {
+            "id": "n0",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "n1",
+            "position": {
+              "x": 340,
+              "y": 0
+            }
+          },
+          {
+            "id": "n2",
+            "position": {
+              "x": 680,
+              "y": 0
+            }
+          },
+          {
+            "id": "n3",
+            "position": {
+              "x": 1020,
+              "y": 0
+            }
+          },
+          {
+            "id": "n4",
+            "position": {
+              "x": 1360,
+              "y": 0
+            }
+          },
+          {
+            "id": "n5",
+            "position": {
+              "x": 1700,
+              "y": 0
+            }
+          }
+        ],
+        "viewport": {
+          "x": 24,
+          "y": 85,
+          "zoom": 0.5
+        }
+      }
+    }
+  ]
+}

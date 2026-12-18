@@ -1,0 +1,31 @@
+import type { Edge, Viewport } from '@xyflow/react'
+import type { AppNode } from '@/shared/types/node.types'
+import type { CreateWorkspaceRequestType, GetWorkspaceResponseType } from '@/shared/types/api.db.types'
+
+// 画面のデータと保存先を分ける。新規・コピーの保存先は null。
+export type Target = Pick<GetWorkspaceResponseType, 'id' | 'revision' | 'visibility'>
+export type EditorData = {
+  title: string
+  description: string
+  nodes: AppNode[]
+  edges: Edge[]
+}
+export type Restored = EditorData & { viewport: Viewport }
+export type WorkspaceMode = 'work' | 'learn'
+// 作業機能と教材機能を結ぶ共通インターフェース。
+export type LessonLoader = (id: string) => Promise<Restored>
+export type Backup = {
+  request: CreateWorkspaceRequestType
+  target: Target | null
+  dirty: boolean
+}
+
+export type Editor = EditorData & {
+  running: boolean
+  replace: (next: EditorData) => void
+}
+export type Navigation =
+  | { type: 'new' }
+  | { type: 'open'; id: string; copy: boolean }
+  | { type: 'lesson'; id: string }
+  | { type: 'reload' }

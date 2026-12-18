@@ -7,7 +7,7 @@ import type {
     GetWorkspaceResponseType,
     UpdateWorkspaceRequestType,
     UpdateWorkspaceResponseType,
-} from "@/types/api.db.types";
+} from "@/shared/types/api.db.types";
 
 const PREFIX = "/api/v1/workspaces"
 
