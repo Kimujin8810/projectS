@@ -39,18 +39,19 @@ services:
       context: .
       dockerfile: Dockerfile
       target: backend
-
     container_name: projectS-backend-cloud
-
     ports:
       - "127.0.0.1:8001:8000"
-
     environment:
       FIREBASE_PROJECT_ID: projects-f1d01
+      GOOGLE_CLOUD_PROJECT: projects-f1d01
       GOOGLE_APPLICATION_CREDENTIALS: /credentials/adc.json
-
     volumes:
       - ./backend/src:/app/src
-      - ${APPDATA}/gcloud/application_default_credentials.json:/credentials/adc.json:ro
-
+      - type: bind
+        source: "${APPDATA}/gcloud/application_default_credentials.json"
+        target: /credentials/adc.json
+        read_only: true
+        bind:
+          create_host_path: false
     restart: unless-stopped

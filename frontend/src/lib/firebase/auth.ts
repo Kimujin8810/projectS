@@ -16,7 +16,9 @@ export const googleAuth = getAuth(googleApp)
 auth.languageCode = 'ja'
 googleAuth.languageCode = 'ja'
 if (useEmulator) {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099')
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099',{
+    disableWarnings: true,
+  })
 }
 
 const authInstances = [...new Set([auth, googleAuth])]
