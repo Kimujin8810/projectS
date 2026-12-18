@@ -49,7 +49,7 @@ services:
     volumes:
       - ./backend/src:/app/src
       - type: bind
-        source: "${APPDATA}/gcloud/application_default_credentials.json"
+        source: "${ADC_FILE:-${APPDATA:-${HOME}/.config}/gcloud/application_default_credentials.json}"
         target: /credentials/adc.json
         read_only: true
         bind:

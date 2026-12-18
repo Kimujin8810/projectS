@@ -87,9 +87,27 @@
 .learning-card:hover { border-color: var(--accent-color); background: color-mix(in srgb, var(--node-background) 94%, var(--accent-color)); box-shadow: 0 0 0 1px var(--accent-color); }
 .learning-card-previews { display: grid; grid-template-columns: minmax(0, 1fr) 17px minmax(0, 1fr); align-items: end; gap: 4px; }
 .lesson-preview { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: var(--muted-color); font-size: 12px; font-weight: 600; }
-.lesson-preview-image { display: grid; place-items: center; aspect-ratio: 16 / 11; overflow: hidden; background: var(--input-background); border-radius: 3px; }
-.lesson-preview-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.lesson-preview-image span { text-align: center; font-size: 11px; }
+.lesson-preview-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 11;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--input-background);
+  border-radius: 3px;
+}
+
+.lesson-preview-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}.lesson-preview-image span { text-align: center; font-size: 11px; }
 .learning-card-arrow { width: 16px; align-self: center; margin-top: 21px; color: var(--muted-color); }
 .learning-card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .learning-card-title h2 { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }

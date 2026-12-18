@@ -1,31 +1,20 @@
-// ビルド時に解決できるよう、教材画像のパスは静的に登録する。
-const lessonImages: Record<string, string> = {
-  'binarization-input.png': new URL('../assets/lessons/binarization-input.png', import.meta.url).href,
-  'binarization-output.png': new URL('../assets/lessons/binarization-output.png', import.meta.url).href,
-  'edge-extraction-input.png': new URL('../assets/lessons/edge-extraction-input.png', import.meta.url).href,
-  'edge-extraction-output.png': new URL('../assets/lessons/edge-extraction-output.png', import.meta.url).href,
-  'grayscale-input.png': new URL('../assets/lessons/grayscale-input.png', import.meta.url).href,
-  'grayscale-output.png': new URL('../assets/lessons/grayscale-output.png', import.meta.url).href,
-  'contrast-input.png': new URL('../assets/lessons/contrast-input.png', import.meta.url).href,
-  'contrast-output.png': new URL('../assets/lessons/contrast-output.png', import.meta.url).href,
-  'hue-input.png': new URL('../assets/lessons/hue-input.png', import.meta.url).href,
-  'hue-output.png': new URL('../assets/lessons/hue-output.png', import.meta.url).href,
-  'line-input.png': new URL('../assets/lessons/line-input.png', import.meta.url).href,
-  'line-output.png': new URL('../assets/lessons/line-output.png', import.meta.url).href,
-  'saturation-input.png': new URL('../assets/lessons/saturation-input.png', import.meta.url).href,
-  'saturation-output.png': new URL('../assets/lessons/saturation-output.png', import.meta.url).href,
-  'lightness-input.png': new URL('../assets/lessons/lightness-input.png', import.meta.url).href,
-  'lightness-output.png': new URL('../assets/lessons/lightness-output.png', import.meta.url).href,
-}
+// assets内の教材画像をビルド時に一括取得する。
+
+const lessonImages = import.meta.glob<string>(
+  '../assets/**/*.{[pP][nN][gG],[jJ][pP][gG],[jJ][pP][eE][gG],[bB][mM][pP]}',
+  { eager: true, query: '?url', import: 'default' },
+)
 
 export function getLessonImageUrl(fileName?: string): string | undefined {
-  return fileName && Object.hasOwn(lessonImages, fileName) ? lessonImages[fileName] : undefined
+  if (!fileName) return undefined
+  return lessonImages[`../assets/${fileName}`] ??
+    lessonImages[`../assets/lessons/${fileName}`]
 }
 
 // 実行機能が受け取る Data URL に変換する。教材の画像だけに適用する。
 export async function loadLessonImage(fileName: string): Promise<string> {
   const url = getLessonImageUrl(fileName)
-  if (!url) throw new Error(`教材画像「${fileName}」が登録されていません。`)
+  if (!url) throw new Error(`教材画像「${fileName}」がassets内に見つかりません。`)
   const response = await fetch(url)
   if (!response.ok) throw new Error(`教材画像「${fileName}」を読み込めませんでした。`)
   const extension = fileName.split('.').pop()?.toLowerCase()
