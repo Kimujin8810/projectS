@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import { auth, authReady, googleAuth, loginWithGoogle, loginWithTestGoogleUser } from '@/lib/firebase/auth'
 import { useEmulator } from '@/lib/firebase/init'
-import '@/styles/auth.css'
+import '@/features/work/styles/auth.css'
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<{ emulator: User | null | undefined; google: User | null | undefined }>({ emulator: undefined, google: undefined })
