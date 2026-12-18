@@ -15,7 +15,7 @@ export function setWorkspaceUrl(id: string | null) {
   if (location.href !== url.href) history.replaceState(history.state, '', url)
 }
 
-// 現在の保存先を引き継がず、教材を別タブの新規下書きとして開く。
+// 教材の直接リンク。通常クリックは画面内で開く。
 export function lessonUrl(id: string) {
   const url = new URL(location.pathname, location.origin)
   url.searchParams.set('lessonId', id)

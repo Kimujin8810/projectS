@@ -12,6 +12,8 @@ export type EditorData = {
 }
 export type Restored = EditorData & { viewport: Viewport }
 export type WorkspaceMode = 'work' | 'learn'
+// 編集領域ごとの初期化・URL・下書き管理を区別する。
+export type WorkspaceScope = 'work' | 'lesson'
 // 作業機能と教材機能を結ぶ共通インターフェース。
 export type LessonLoader = (id: string) => Promise<Restored>
 export type Backup = {

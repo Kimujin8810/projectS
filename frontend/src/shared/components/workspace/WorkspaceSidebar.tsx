@@ -11,15 +11,18 @@ type Props = {
   mode: WorkspaceMode
   onModeChange: (mode: WorkspaceMode) => void
   children: ReactNode
+  workspaceInfo?: ReactNode
 }
 
 // 共通の外枠のみ。画像処理一覧・カテゴリ一覧は各機能から受け取る。
-export default function WorkspaceSidebar({ mode, onModeChange, children }: Props) {
+export default function WorkspaceSidebar({ mode, onModeChange, children, workspaceInfo }: Props) {
   const document = useDocument()
   return (
     <aside className="workspace-sidebar">
-      <WorkspaceInfo title={document.title} description={document.description}
-        onTitleChange={document.setTitle} onDescriptionChange={document.setDescription} />
+      {workspaceInfo === undefined ? (
+        <WorkspaceInfo title={document.title} description={document.description}
+          onTitleChange={document.setTitle} onDescriptionChange={document.setDescription} />
+      ) : workspaceInfo}
       <ModeSwitch mode={mode} onModeChange={onModeChange} />
       {children}
       <Settings />
