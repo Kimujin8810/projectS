@@ -1,5 +1,5 @@
 import { apiClient } from "@/api/apiClient"
-import type { OperationCatalog } from "@/types/operation.types"
+import type { OperationCatalog } from "@/shared/types/operation.types"
 
 const PREFIX = "/api/v1/operations"
 

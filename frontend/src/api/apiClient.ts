@@ -3,7 +3,7 @@ export const API_BASE = "http://localhost:8000"
 import type {
   ImageProcessRequestType,
   ImageProcessResponseType,
-} from "@/types/api.image.types"
+} from "@/shared/types/api.image.types"
 
 export const apiClient = async <T>(
   endPoint: string,

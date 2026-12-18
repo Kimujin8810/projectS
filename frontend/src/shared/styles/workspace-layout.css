@@ -1,0 +1,127 @@
+/* アプリケーションの背景 */
+html,
+body,
+#root {
+  background-color: #101114;
+}
+
+/* ワークスペース全体の配置と配色 */
+.workspace-layout {
+  --workspace-background: #101114;
+  --sidebar-background: #181a1f;
+  --node-background: #20232a;
+  --header-background: #2c3038;
+  --input-background: #15171b;
+  --border-color: #3b414b;
+  --text-color: #e5e7eb;
+  --muted-color: #9ca3af;
+  --accent-color: #60a5fa;
+
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+
+  background-color: var(--workspace-background);
+  color: var(--text-color);
+  color-scheme: dark;
+}
+
+/* 左側のサイドバー */
+.workspace-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+
+  background-color: var(--sidebar-background);
+  color: var(--text-color);
+  border-right: 1px solid var(--border-color);
+
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* サイドバー内の各領域 */
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* サイドバーの見出し */
+.sidebar-section h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--text-color);
+}
+
+/* ワークスペース情報の入力欄 */
+.sidebar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* 説明欄 */
+.sidebar-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.workspace-save-button {
+  display: grid;
+  width: 44px;
+  height: 40px;
+  place-items: center;
+  align-self: flex-end;
+  padding: 8px;
+  font-size: 20px;
+}
+
+.workspace-save-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+/* ワークスペース名・説明欄・処理検索 */
+.sidebar-field input,
+.sidebar-field textarea,
+.workspace-sidebar .sidebar-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.workspace-sidebar .sidebar-search {
+  font-size: 13px;
+}
+
+/* フォーカス時の枠線 */
+.sidebar-field input:focus,
+.sidebar-field textarea:focus,
+.workspace-sidebar .sidebar-search:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+/* プレースホルダー */
+.sidebar-field input::placeholder,
+.sidebar-field textarea::placeholder,
+.workspace-sidebar .sidebar-search::placeholder {
+  color: var(--muted-color);
+}
