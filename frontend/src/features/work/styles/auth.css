@@ -1,0 +1,57 @@
+.auth-gate {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #1f2937;
+  background: #f3f4f6;
+  font-family: system-ui, sans-serif;
+}
+
+.auth-gate h1,
+.auth-gate p {
+  margin: 0;
+}
+
+.auth-options {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-options button {
+  min-width: 240px;
+  padding: 12px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #1f2937;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-options button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-gate [role='alert'] {
+  max-width: 32rem;
+  color: #b91c1c;
+}
+
+.account-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-color);
+  font-size: 12px;
+}
+
+.account-section [role='alert'] {
+  margin: 0;
+  color: #b91c1c;
+}

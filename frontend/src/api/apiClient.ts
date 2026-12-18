@@ -1,4 +1,10 @@
-export const API_BASE = "http://localhost:8000"
+import { auth, authReady, googleAuth } from '@/lib/firebase/auth'
+
+export const API_BASE =
+  import.meta.env.VITE_API_BASE || "http://localhost:8000"
+
+export const CLOUD_API_BASE =
+  import.meta.env.VITE_CLOUD_API_BASE
 
 import type {
   ImageProcessRequestType,
@@ -18,7 +24,38 @@ export const apiClient = async <T>(
     headers.set('Content-Type', 'application/json')
   }
 
-  const res = await fetch(`${API_BASE}${endPoint}`, {
+  let baseUrl = API_BASE
+
+  if (/^\/api\/v1\/(workspaces|modules)(?:[/?]|$)/.test(endPoint)) {
+    await authReady
+
+    const user = googleAuth.currentUser ?? auth.currentUser
+
+    if (!user) {
+      throw new Error('ログインが必要です。')
+    }
+
+    const isCloudUser =
+      googleAuth !== auth && googleAuth.currentUser === user
+
+    if (isCloudUser) {
+      if (!CLOUD_API_BASE) {
+        throw new Error('クラウドAPIの接続先が未設定です。')
+      }
+
+      baseUrl = CLOUD_API_BASE
+    }
+
+    const token = await user.getIdToken()
+
+    if ((googleAuth.currentUser ?? auth.currentUser) !== user) {
+      throw new Error('ログイン中のユーザーが変更されました。')
+    }
+
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  const res = await fetch(`${baseUrl}${endPoint}`, {
     ...options,
     headers,
   })

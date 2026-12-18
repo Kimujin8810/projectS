@@ -1,5 +1,7 @@
 services:
   backend:
+    env_file:
+      - ./frontend/.env.development
     build:
       context: .
       dockerfile: Dockerfile
@@ -9,14 +11,15 @@ services:
       - "8000:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    environment:
-      FIREBASE_PROJECT_ID: demo-projects-local
-      FIRESTORE_EMULATOR_HOST: host.docker.internal:8080
     volumes:
       - ./backend/src:/app/src
     restart: unless-stopped
+    environment:
+      GOOGLE_FIREBASE_PROJECT_ID: ""
 
   frontend:
+    env_file:
+      - ./frontend/.env.development
     build:
       context: .
       dockerfile: Dockerfile
@@ -30,3 +33,24 @@ services:
       - /app/node_modules
     environment:
       CHOKIDAR_USEPOLLING: "true"
+
+  backend-cloud:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+
+    container_name: projectS-backend-cloud
+
+    ports:
+      - "127.0.0.1:8001:8000"
+
+    environment:
+      FIREBASE_PROJECT_ID: projects-f1d01
+      GOOGLE_APPLICATION_CREDENTIALS: /credentials/adc.json
+
+    volumes:
+      - ./backend/src:/app/src
+      - ${APPDATA}/gcloud/application_default_credentials.json:/credentials/adc.json:ro
+
+    restart: unless-stopped
