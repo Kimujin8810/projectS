@@ -42,16 +42,16 @@ export default function WorkspaceSidebar({
         onDescriptionChange={onDescriptionChange}
       />
 
-      <ImageInputSection
-        isRunning={isRunning}
-        onAddImageNode={onAddImageNode}
-      />
-
       <OperationListSection
         operations={operations}
         isRunning={isRunning}
         onAddProcessNode={onAddProcessNode}
-      />
+      >
+        <ImageInputSection
+          isRunning={isRunning}
+          onAddImageNode={onAddImageNode}
+        />
+      </OperationListSection>
 
       {/* 設定 */}
       <Settings />

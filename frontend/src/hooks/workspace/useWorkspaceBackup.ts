@@ -1,0 +1,60 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Viewport } from '@xyflow/react'
+import { createWorkspaceRequest } from '@/services/workspaceSerializer'
+import { inputFiles, writeBackup } from '@/services/workspaceBackup'
+import type { Editor, Target } from '@/types/workspace.types'
+
+// ノードの選択状態や実行結果、ズームだけでは未保存にしない。
+export function useWorkspaceBackup(
+  editor: Editor, viewport: Viewport, uid: string, target: Target | null, ready: boolean,
+) {
+  const { title, description, nodes, edges } = editor
+  const [warning, setWarning] = useState('')
+  const [dirty, setDirty] = useState(false)
+  const reset = useRef(false)
+  const request = useMemo(() => ({
+    ...createWorkspaceRequest(title, description, { nodes, edges, viewport }),
+    title, // 入力途中の空白を含めて下書きに残す
+  }), [title, description, nodes, edges, viewport])
+  const lastViewport = useRef<Viewport | null>(null)
+  const positions = request.layout?.positions
+  const signature = JSON.stringify([title, description, request.graph, positions])
+  const inputs = inputFiles(nodes)
+  const previous = useRef({ signature, inputs, images: '[]' })
+
+  // 読み込み・保存による置き換えはユーザーの編集と区別する。
+  function resetDirty(next: boolean) {
+    reset.current = true
+    setDirty(next)
+  }
+
+  useLayoutEffect(() => {
+    if (!ready) return
+    const prev = previous.current
+    const changedFiles = reset.current || inputs.length !== prev.inputs.length ||
+      inputs.some(([id, src], i) => id !== prev.inputs[i][0] || src !== prev.inputs[i][1])
+    const edited = !reset.current && (prev.signature !== signature || changedFiles)
+    const images = changedFiles ? JSON.stringify(inputs) : prev.images
+    const needsWrite = reset.current || edited || lastViewport.current !== viewport
+    reset.current = false
+    previous.current = { signature, inputs, images }
+    lastViewport.current = viewport
+    if (edited) setDirty(true)
+    if (needsWrite) {
+      setWarning(writeBackup(uid, { request, target, dirty: dirty || edited }, images))
+    }
+  })
+
+  // 離脱時にネットワーク保存は行わない。未保存の間だけブラウザの確認を有効にする。
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  return { dirty, resetDirty, warning, request }
+}

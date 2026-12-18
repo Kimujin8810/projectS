@@ -16,6 +16,9 @@ import {
 } from '@xyflow/react'
 import type { Connection, Edge, NodeProps, NodeTypes, OnEdgesChange, OnNodesChange } from '@xyflow/react'
 
+import { WorkspaceDocumentContext } from '@/contexts/WorkspaceDocumentContext'
+import { useWorkspaceDocument } from '@/hooks/workspace/useWorkspaceDocument'
+import WorkspaceBlocker from '@/components/workspace/WorkspaceManager/WorkspaceBlocker'
 import operationsJson from '@/config/operations.json'
 import ImageInputNode from '@/components/nodes/ImageInputNode'
 import ImageProcessNode from '@/components/nodes/ImageProcessNode'
@@ -95,6 +98,24 @@ export default function WorkspacePage() {
   const stoppingRef = useRef(false)
   const liveRunRef = useRef<LiveFlowRun | null>(null)
   const hasSelectedNodes = nodes.some((node) => node.selected)
+
+  // ドキュメントの入れ替え時だけキャンバス全体を更新し、前の実行状態を消す。
+  const document = useWorkspaceDocument({
+    title: workspaceTitle,
+    description: workspaceDescription,
+    nodes,
+    edges,
+    running: isRunning || isStopping,
+    replace: (next) => {
+      setWorkspaceTitle(next.title)
+      setWorkspaceDescription(next.description)
+      setNodes(next.nodes)
+      setEdges(next.edges)
+      setRunError('')
+      setRenderDetail('')
+      setFailedNodeIds(new Set())
+    },
+  })
 
   const displayNodes = useMemo(() => {
     if (failedNodeIds.size === 0) return nodes
@@ -359,17 +380,20 @@ export default function WorkspacePage() {
 
   return (
     <WorkspaceContext.Provider value={{ isRunning, setInputImage, setParameterValue, deleteNode }}>
-      <div className="workspace-layout">
-        <WorkspaceSidebar
-          title={workspaceTitle}
-          description={workspaceDescription}
-          operations={operations}
-          isRunning={isRunning}
-          onTitleChange={setWorkspaceTitle}
-          onDescriptionChange={setWorkspaceDescription}
-          onAddImageNode={addImageNode}
-          onAddProcessNode={addProcessNode}
-        />
+      <WorkspaceBlocker document={document} />
+      <div className="workspace-layout" inert={!document.ready || document.busy}>
+        <WorkspaceDocumentContext.Provider value={document}>
+          <WorkspaceSidebar
+            title={workspaceTitle}
+            description={workspaceDescription}
+            operations={operations}
+            isRunning={isRunning}
+            onTitleChange={setWorkspaceTitle}
+            onDescriptionChange={setWorkspaceDescription}
+            onAddImageNode={addImageNode}
+            onAddProcessNode={addProcessNode}
+          />
+        </WorkspaceDocumentContext.Provider>
 
         <div className="workspace">
           <ReactFlow<AppNode, Edge>
@@ -389,7 +413,8 @@ export default function WorkspacePage() {
             disableKeyboardA11y={isRunning}
             deleteKeyCode={isRunning ? null : ['Backspace', 'Delete']}
             selectionKeyCode={isRunning ? null : 'Shift'}
-            fitView
+            viewport={document.viewport}
+            onViewportChange={document.setViewport}
           >
             <Panel position="top-right" className="workspace-run-panel">
               <div className="workspace-execution-panel">
