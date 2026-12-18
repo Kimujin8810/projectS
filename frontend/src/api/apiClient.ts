@@ -1,4 +1,6 @@
-export const API_BASE = "http://localhost:8000"
+import { auth, authReady, googleAuth } from '@/lib/firebase/auth'
+
+export const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000"
 
 import type {
   ImageProcessRequestType,
@@ -16,6 +18,15 @@ export const apiClient = async <T>(
     headers.delete('Content-Type')
   } else if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
+  }
+
+  if (/^\/api\/v1\/(workspaces|modules)(?:[/?]|$)/.test(endPoint)) {
+    await authReady
+    const user = googleAuth.currentUser ?? auth.currentUser
+    if (!user) throw new Error('ログインが必要です。')
+    const token = await user.getIdToken()
+    if (googleAuth.currentUser !== user && auth.currentUser !== user) throw new Error('ログイン中のユーザーが変更されました。')
+    headers.set('Authorization', `Bearer ${token}`)
   }
 
   const res = await fetch(`${API_BASE}${endPoint}`, {

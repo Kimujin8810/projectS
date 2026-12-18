@@ -5,3 +5,4 @@ __pycache__/
 # Firebase Emulator のログ
 /firebase-debug.log
 /firestore-debug.log
+.env

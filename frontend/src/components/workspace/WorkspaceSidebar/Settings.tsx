@@ -3,6 +3,8 @@ import { useTheme } from '@/hooks/useTheme'
 import type { ThemeMode } from '@/hooks/useTheme'
 import { BsGear } from 'react-icons/bs'
 
+import AccountSection  from "@/components/auth/AccountSection"
+
 function Settings() {
   const { themeMode, setThemeMode } = useTheme()
   const [isOpen, setIsOpen] = useState(false)
@@ -32,20 +34,21 @@ function Settings() {
   return (
     <section className="sidebar-settings" ref={settingsRef}>
       {isOpen && (
-        <label className="sidebar-field sidebar-settings-menu">
-          表示テーマ
-        <select
-          className="theme-select"
-          value={themeMode}
-          onChange={(event) => {
-            setThemeMode(event.target.value as ThemeMode)
-          }}
-        >
-          <option value="light">ホワイト</option>
-          <option value="dark">ダーク</option>
-          <option value="system">システム</option>
-        </select>
-        </label>
+        <div className="sidebar-settings-menu" aria-label="設定">
+          <label className="sidebar-field">
+            表示テーマ
+            <select
+              className="theme-select"
+              value={themeMode}
+              onChange={(event) => setThemeMode(event.target.value as ThemeMode)}
+            >
+              <option value="light">ホワイト</option>
+              <option value="dark">ダーク</option>
+              <option value="system">システム</option>
+            </select>
+          </label>
+          <AccountSection />
+        </div>
       )}
       <button
         type="button"

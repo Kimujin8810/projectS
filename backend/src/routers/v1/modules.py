@@ -1,11 +1,11 @@
 """Module CRUD endpoints backed by Firestore."""
 
-import os
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from lib.firebase.auth import CurrentUid
 from lib.firebase.errors import DocumentNotFoundError, RevisionConflictError
 from lib.firebase.module_repository import (
     create_module,
@@ -16,7 +16,6 @@ from lib.firebase.module_repository import (
 )
 
 router = APIRouter(prefix="/modules", tags=["modules"])
-LOCAL_DEVELOPMENT_UID = os.getenv("LOCAL_DEVELOPMENT_UID", "local-dev")
 
 
 class ModuleCreate(BaseModel):
@@ -62,8 +61,7 @@ def _handle_repository_error(exc: Exception) -> None:
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_module_endpoint(body: ModuleCreate):
-    uid = LOCAL_DEVELOPMENT_UID
+def create_module_endpoint(body: ModuleCreate, uid: CurrentUid):
     try:
         module_id = create_module(
             body.title,
@@ -82,11 +80,11 @@ def create_module_endpoint(body: ModuleCreate):
 
 @router.get("")
 def list_modules_endpoint(
+    uid: CurrentUid,
     scope: Literal["mine", "public"] = Query(default="mine"),
     limit: int = Query(default=20, ge=1, le=100),
     cursor: str | None = None,
 ):
-    uid = LOCAL_DEVELOPMENT_UID
     try:
         return list_modules(requester_uid=uid, scope=scope, page_size=limit, cursor=cursor)
     except ValueError as exc:
@@ -94,8 +92,7 @@ def list_modules_endpoint(
 
 
 @router.get("/{module_id}")
-def get_module_endpoint(module_id: str):
-    uid = LOCAL_DEVELOPMENT_UID
+def get_module_endpoint(module_id: str, uid: CurrentUid):
     try:
         module = get_module_for_user(module_id, requester_uid=uid)
     except ValueError as exc:
@@ -109,8 +106,8 @@ def get_module_endpoint(module_id: str):
 def update_module_endpoint(
     module_id: str,
     body: ModuleUpdate,
+    uid: CurrentUid,
 ):
-    uid = LOCAL_DEVELOPMENT_UID
     changes = body.model_dump(exclude={"revision"}, exclude_unset=True)
     try:
         return update_module(
@@ -127,8 +124,8 @@ def update_module_endpoint(
 def delete_module_endpoint(
     module_id: str,
     response: Response,
+    uid: CurrentUid,
 ) -> None:
-    uid = LOCAL_DEVELOPMENT_UID
     try:
         delete_module(module_id, requester_uid=uid)
     except (ValueError, DocumentNotFoundError) as exc:

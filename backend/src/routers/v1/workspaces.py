@@ -1,11 +1,11 @@
 """Workspace CRUD endpoints backed by Firestore."""
 
-import os
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from lib.firebase.auth import CurrentUid
 from lib.firebase.errors import DocumentNotFoundError, RevisionConflictError
 from lib.firebase.workspace_repository import (
     create_workspace,
@@ -16,10 +16,6 @@ from lib.firebase.workspace_repository import (
 )
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
-
-# All unauthenticated local requests share this development owner.
-LOCAL_DEVELOPMENT_UID = os.getenv("LOCAL_DEVELOPMENT_UID", "local-dev")
-
 
 class WorkspaceCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -59,8 +55,7 @@ def _repository_error(exc: Exception) -> None:
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_workspace_endpoint(body: WorkspaceCreate):
-    uid = LOCAL_DEVELOPMENT_UID
+def create_workspace_endpoint(body: WorkspaceCreate, uid: CurrentUid):
     try:
         workspace_id = create_workspace(
             body.title,
@@ -76,11 +71,11 @@ def create_workspace_endpoint(body: WorkspaceCreate):
 
 @router.get("")
 def list_workspaces_endpoint(
+    uid: CurrentUid,
     scope: Literal["mine", "public"] = Query(default="mine"),
     limit: int = Query(default=20, ge=1, le=100),
     cursor: str | None = None,
 ):
-    uid = LOCAL_DEVELOPMENT_UID
     try:
         return list_workspaces(requester_uid=uid, scope=scope, page_size=limit, cursor=cursor)
     except ValueError as exc:
@@ -88,8 +83,7 @@ def list_workspaces_endpoint(
 
 
 @router.get("/{workspace_id}")
-def get_workspace_endpoint(workspace_id: str):
-    uid = LOCAL_DEVELOPMENT_UID
+def get_workspace_endpoint(workspace_id: str, uid: CurrentUid):
     try:
         workspace = get_workspace_for_user(workspace_id, requester_uid=uid)
     except ValueError as exc:
@@ -103,8 +97,8 @@ def get_workspace_endpoint(workspace_id: str):
 def update_workspace_endpoint(
     workspace_id: str,
     body: WorkspaceUpdate,
+    uid: CurrentUid,
 ):
-    uid = LOCAL_DEVELOPMENT_UID
     changes = body.model_dump(exclude={"revision"}, exclude_unset=True)
     try:
         return update_workspace(
@@ -121,8 +115,8 @@ def update_workspace_endpoint(
 def delete_workspace_endpoint(
     workspace_id: str,
     response: Response,
+    uid: CurrentUid,
 ) -> None:
-    uid = LOCAL_DEVELOPMENT_UID
     try:
         delete_workspace(workspace_id, requester_uid=uid)
     except (ValueError, DocumentNotFoundError) as exc:
