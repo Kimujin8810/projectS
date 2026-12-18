@@ -1,7 +1,7 @@
 import { app, googleApp, useEmulator } from "@/lib/firebase/init";
 
 import {
-  browserSessionPersistence,
+  browserLocalPersistence,
   connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
@@ -16,14 +16,15 @@ export const googleAuth = getAuth(googleApp)
 auth.languageCode = 'ja'
 googleAuth.languageCode = 'ja'
 if (useEmulator) {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099',{
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
     disableWarnings: true,
   })
 }
 
 const authInstances = [...new Set([auth, googleAuth])]
+
 export const authReady = Promise.all(authInstances.map((instance) =>
-  setPersistence(instance, browserSessionPersistence).then(() => instance.authStateReady()),
+  setPersistence(instance, browserLocalPersistence).then(() => instance.authStateReady()),
 ))
 
 export const loginWithTestGoogleUser = () => {

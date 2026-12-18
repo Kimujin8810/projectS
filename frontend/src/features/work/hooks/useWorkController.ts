@@ -6,10 +6,10 @@ import { getLiveFlowError, startLiveFlow } from '../services/liveFlowExecutor'
 import type { LiveFlowRun } from '../services/liveFlowExecutor'
 import type { AppNode, ImageInputNodeType, ImageProcessNodeData, ImageProcessNodeType } from '@/shared/types/node.types'
 import type { OperationDefinition } from '@/shared/types/operation.types'
-import type { LessonLoader } from '@/shared/types/workspace.types'
+import type { LessonLoader, WorkspaceScope } from '@/shared/types/workspace.types'
 
 // 作業データと処理セッションは画面切替に関係なく保持する。
-export function useWorkController(loadLesson: LessonLoader) {
+export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScope = 'work') {
   const [workspaceTitle, setWorkspaceTitle] = useState('無題のワークスペース')
   const [workspaceDescription, setWorkspaceDescription] = useState('')
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>([])
@@ -41,7 +41,7 @@ export function useWorkController(loadLesson: LessonLoader) {
       setRenderDetail('')
       setFailedNodeIds(new Set())
     },
-  }, loadLesson)
+  }, loadLesson, scope)
 
   const displayNodes = useMemo(() => {
     if (failedNodeIds.size === 0) return nodes

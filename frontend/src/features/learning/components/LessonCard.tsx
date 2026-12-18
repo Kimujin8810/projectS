@@ -1,4 +1,4 @@
-import { FaArrowRight, FaExternalLinkAlt } from 'react-icons/fa'
+import { FaArrowRight, FaChevronRight } from 'react-icons/fa'
 import { getLessonImageUrl } from '../services/lessonAssets'
 import { categoryLabels, getLessonCategory, getLessonFlow } from '../services/lessonCatalog'
 import { lessonUrl } from '@/shared/services/workspaceUrl'
@@ -16,11 +16,19 @@ function Preview({ label, fileName }: { label: string; fileName?: string }) {
   )
 }
 
-export default function LessonCard({ lesson }: { lesson: LessonDefinition }) {
+type Props = { lesson: LessonDefinition; onOpen: (id: string) => void }
+
+export default function LessonCard({ lesson, onOpen }: Props) {
   const category = getLessonCategory(lesson)
   return (
-    <a className="learning-card" href={lessonUrl(lesson.id)} target="_blank" rel="noopener noreferrer"
-      aria-label={`${lesson.cardTitle ?? lesson.title}（${lesson.title}）を新しいタブで開く`}>
+    <a className="learning-card" href={lessonUrl(lesson.id)}
+      onClick={(event) => {
+        // 通常クリックは画面内で開く。明示的な別タブ操作やリンクのコピーは維持する。
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        onOpen(lesson.id)
+      }}
+      aria-label={`${lesson.cardTitle ?? lesson.title}（${lesson.title}）を開く`}>
       <div className="learning-card-previews">
         <Preview label="入力" fileName={lesson.imageFile} />
         <FaArrowRight className="learning-card-arrow" aria-hidden="true" />
@@ -28,7 +36,7 @@ export default function LessonCard({ lesson }: { lesson: LessonDefinition }) {
       </div>
       <div className="learning-card-title">
         <h2>{lesson.cardTitle ?? lesson.title}</h2>
-        <FaExternalLinkAlt aria-hidden="true" />
+        <FaChevronRight aria-hidden="true" />
       </div>
       <div className="learning-card-footer">
         <span>{getLessonFlow(lesson) || lesson.title}</span>

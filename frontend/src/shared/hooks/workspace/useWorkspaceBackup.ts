@@ -7,6 +7,7 @@ import type { Editor, Target } from '@/shared/types/workspace.types'
 // ノードの選択状態や実行結果、ズームだけでは未保存にしない。
 export function useWorkspaceBackup(
   editor: Editor, viewport: Viewport, uid: string, target: Target | null, ready: boolean,
+  storeDraft = true,
 ) {
   const { title, description, nodes, edges } = editor
   const [warning, setWarning] = useState('')
@@ -34,13 +35,13 @@ export function useWorkspaceBackup(
     const changedFiles = reset.current || inputs.length !== prev.inputs.length ||
       inputs.some(([id, src], i) => id !== prev.inputs[i][0] || src !== prev.inputs[i][1])
     const edited = !reset.current && (prev.signature !== signature || changedFiles)
-    const images = changedFiles ? JSON.stringify(inputs) : prev.images
+    const images = storeDraft && changedFiles ? JSON.stringify(inputs) : prev.images
     const needsWrite = reset.current || edited || lastViewport.current !== viewport
     reset.current = false
     previous.current = { signature, inputs, images }
     lastViewport.current = viewport
     if (edited) setDirty(true)
-    if (needsWrite) {
+    if (storeDraft && needsWrite) {
       setWarning(writeBackup(uid, { request, target, dirty: dirty || edited }, images))
     }
   })

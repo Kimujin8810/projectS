@@ -3,7 +3,7 @@ import { filterLessons } from '../services/lessonCatalog'
 import { useLearning } from '../contexts/LearningContext'
 import LessonCard from './LessonCard'
 
-export default function LearningCatalog() {
+export default function LearningCatalog({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const { category, query, onQueryChange } = useLearning()
   const filtered = filterLessons(category, query)
   return (
@@ -21,7 +21,7 @@ export default function LearningCatalog() {
       </header>
       {filtered.length ? (
         <div className="learning-card-grid" aria-label="教材一覧">
-          {filtered.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} />)}
+          {filtered.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} onOpen={onOpenLesson} />)}
         </div>
       ) : (
         <div className="learning-empty" role="status">

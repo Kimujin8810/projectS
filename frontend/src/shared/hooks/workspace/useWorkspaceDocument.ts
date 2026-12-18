@@ -7,7 +7,7 @@ import { readBackup } from '@/shared/services/workspaceBackup'
 import { setWorkspaceUrl } from '@/shared/services/workspaceUrl'
 import { workspaceUid } from '@/shared/services/workspaceIdentity'
 import { useWorkspaceBackup } from './useWorkspaceBackup'
-import type { Editor, Navigation, Target, Restored, LessonLoader } from '@/shared/types/workspace.types'
+import type { Editor, Navigation, Target, Restored, LessonLoader, WorkspaceScope } from '@/shared/types/workspace.types'
 
 const blank = (): Restored => ({
   title: '無題のワークスペース', description: '', nodes: [], edges: [], viewport: defaultViewport,
@@ -15,7 +15,8 @@ const blank = (): Restored => ({
 
 // 編集状態は作業機能、保存先・更新番号はこの共通フックが保持する。
 // 教材の実装には直接依存せず、共通の読み込みインターフェースを受け取る。
-export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader) {
+export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, scope: WorkspaceScope = 'work') {
+  const isLesson = scope === 'lesson'
   const [uid] = useState(workspaceUid)
   const [target, setTarget] = useState<Target | null>(null)
   const [viewport, setViewport] = useState(defaultViewport)
@@ -25,10 +26,11 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader) {
   const [retry, setRetry] = useState(0)
   const [version, setVersion] = useState(0)
   const lock = useRef(false)
-  const backup = useWorkspaceBackup(editor, viewport, uid, target, ready)
+  // 教材は画面内で保持し、通常作業用の sessionStorage を変更しない。
+  const backup = useWorkspaceBackup(editor, viewport, uid, target, ready, !isLesson)
 
   function activate(page: Restored, next: Target | null, edited: boolean, text: string) {
-    setWorkspaceUrl(next?.id ?? null)
+    if (!isLesson) setWorkspaceUrl(next?.id ?? null)
     editor.replace(page)
     setViewport(page.viewport)
     setTarget(next)
@@ -58,13 +60,12 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader) {
   useEffect(() => {
     let active = true
     async function start() {
-      const params = new URLSearchParams(location.search)
-      const lessonId = params.get('lessonId')
-      if (lessonId) {
-        const page = await loadLesson(lessonId)
-        if (active) activate(page, null, true, '教材を開きました。実行ボタンを押して試してください。')
+      // 教材領域は通常作業の URL や下書きを復元しない。
+      if (isLesson) {
+        activate(blank(), null, false, '')
         return
       }
+      const params = new URLSearchParams(location.search)
       const id = params.get('workspaceId')
       const copy = params.get('mode') === 'copy'
       const reload = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
@@ -106,12 +107,12 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader) {
       }
     }
     void start().catch((error) => {
-      if (active) setMessage(new URLSearchParams(location.search).has('lessonId') && error instanceof Error
+      if (active) setMessage(error instanceof Error && isLesson
         ? error.message : '復元できません。接続先・公開範囲・ログイン状態を確認してください。')
     })
     return () => { active = false }
     // 起動・再試行時以外に画面の編集で再取得しない。
-  }, [retry, uid, loadLesson])
+  }, [retry, uid, loadLesson, isLesson])
 
   // 保存・切替・削除を直列化する。失敗時は編集中のデータを破棄しない。
   async function run(task: () => Promise<void>) {
@@ -141,17 +142,23 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader) {
     if (!title) throw new Error('ワークスペース名を入力してください。')
     const request = { ...backup.request, title }
     let next: Target
-    if (target && !asCopy) {
+    if (target && !asCopy && !isLesson) {
       const result = await UpdateWorkspace(target.id, { ...request, revision: target.revision })
       next = { ...target, revision: result.revision }
     } else {
       const result = await CreateWorkspace(request)
       next = { id: result.id, revision: result.revision, visibility: result.visibility }
     }
-    setWorkspaceUrl(next.id)
-    setTarget(next)
+    // 教材を保存しても、教材領域を保存先に結び付けない。
+    if (isLesson) {
+      setTarget(null)
+      setMessage('マイワークスペースに非公開コピーを保存しました。入力画像は DB に含まれません。')
+    } else {
+      setWorkspaceUrl(next.id)
+      setTarget(next)
+      setMessage('保存しました。入力画像は DB に含まれません。')
+    }
     backup.resetDirty(false)
-    setMessage('保存しました。入力画像は DB に含まれません。')
     return next
   }
 
@@ -163,7 +170,8 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader) {
         // 教材は元の保存先と切り離した新規下書きとして開く。
         const page = await loadLesson(to.id)
         if (saveFirst) await persist()
-        activate(page, null, true, '教材を開きました。入力画像を確認して実行してください。')
+        // 教材を開いただけでは未保存の編集とは見なさない。
+        activate(page, null, !isLesson, '教材を開きました。入力画像を確認して実行してください。')
         return
       }
       const current = saveFirst ? await persist() : target

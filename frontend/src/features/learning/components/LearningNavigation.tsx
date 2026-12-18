@@ -17,7 +17,7 @@ export default function LearningNavigation() {
       </div>
       <div className="learning-sidebar-note">
         <strong>今の作業はそのまま</strong>
-        <p>教材は別のブラウザタブで開きます。元の作業はこのタブに残ります。</p>
+        <p>教材は学習画面内で開きます。元の作業は作業タブに残ります。</p>
       </div>
     </section>
   )
