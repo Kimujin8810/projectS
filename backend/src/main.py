@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 import logging
 from uuid import uuid4
-
+import os
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,10 +28,9 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            # RenderのフロントエンドURLを追加
-        ],
+        allow_origins=os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173"
+        ).split(","),
         allow_methods=["*"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID"],
