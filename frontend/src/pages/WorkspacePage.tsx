@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import { WorkProvider, WorkSidebar, WorkCanvas } from '@/features/work'
-import { LearningProvider, loadLesson } from '@/features/learning'
+import { LearningProvider, loadLesson, sampleImages } from '@/features/learning'
+import { SampleImagesContext } from '@/shared/contexts/SampleImagesContext'
 import { useDocument } from '@/shared/contexts/WorkspaceDocumentContext'
 import WorkspaceBlocker from '@/shared/components/workspace/WorkspaceManager/WorkspaceBlocker'
 import WorkspaceSidebar from '@/shared/components/workspace/WorkspaceSidebar'
@@ -36,7 +37,9 @@ function WorkspaceScreen({ active, onModeChange }: ScreenProps) {
         <WorkspaceSidebar mode="work" onModeChange={changeMode}>
           <WorkSidebar />
         </WorkspaceSidebar>
-        <WorkCanvas />
+        <SampleImagesContext.Provider value={sampleImages}>
+          <WorkCanvas />
+        </SampleImagesContext.Provider>
       </div>
     </>
   )
