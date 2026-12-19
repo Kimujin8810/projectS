@@ -1,16 +1,29 @@
+import { ModulePanel, moduleOperation } from '@/features/modules'
 import operationsJson from '@/shared/config/operations.json'
 import type { OperationCatalog } from '@/shared/types/operation.types'
+import { fromSelection } from '../services/moduleSelection'
 import { useWork } from '../contexts/WorkControllerContext'
 import ImageInputSection from './ImageInputSection'
 import OperationListSection from './OperationListSection'
 
 const { operations } = operationsJson as OperationCatalog
 
-export default function WorkSidebar() {
-  const { isRunning, addImageNode, addProcessNode } = useWork()
+type Props = { showModules?: boolean }
+
+export default function WorkSidebar({ showModules = true }: Props) {
+  const { displayNodes, edges, isRunning, isStopping, addImageNode, addProcessNode } = useWork()
   return (
-    <OperationListSection operations={operations} isRunning={isRunning} onAddProcessNode={addProcessNode}>
-      <ImageInputSection isRunning={isRunning} onAddImageNode={addImageNode} />
-    </OperationListSection>
+    <>
+      <OperationListSection operations={operations} isRunning={isRunning} onAddProcessNode={addProcessNode}>
+        <ImageInputSection isRunning={isRunning} onAddImageNode={addImageNode} />
+      </OperationListSection>
+      {showModules && (
+        <ModulePanel
+          disabled={isRunning || isStopping}
+          read={() => fromSelection(displayNodes, edges)}
+          onUse={(item) => addProcessNode(moduleOperation(item))}
+        />
+      )}
+    </>
   )
 }

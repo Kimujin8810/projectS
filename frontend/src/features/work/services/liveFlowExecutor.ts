@@ -258,7 +258,8 @@ function readPreview(blob: Blob): Promise<string> {
 export function startLiveFlow(
   nodes: AppNode[],
   edges: Edge[],
-  { updateProcessNode, onStatus, onError }: LiveFlowOptions
+  { updateProcessNode, onStatus, onError }: LiveFlowOptions,
+  previewNodeIds?: string[],
 ): LiveFlowRun {
   const plan = createPlan(nodes, edges)
   let sessionId: string | undefined
@@ -327,7 +328,7 @@ export function startLiveFlow(
       seq: ++seq,
       mode: 'preview',
       paramsByNode: params,
-      previewNodeIds: plan.nodeIds,
+      previewNodeIds: previewNodeIds ?? plan.nodeIds,
     })
     if (stopped) return
 

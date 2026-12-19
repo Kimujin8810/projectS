@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WorkSidebar, WorkCanvas } from '@/features/work'
 import { LearningCatalog, LearningNavigation } from '@/features/learning'
+import { exampleTransform, getLessonExample } from '@/features/modules'
 import { useDocument } from '@/shared/contexts/WorkspaceDocumentContext'
 import WorkspaceBlocker from '@/shared/components/workspace/WorkspaceManager/WorkspaceBlocker'
 import WorkspaceSidebar from '@/shared/components/workspace/WorkspaceSidebar'
-import type { WorkspaceMode } from '@/shared/types/workspace.types'
+import type { LessonTransform, WorkspaceMode } from '@/shared/types/workspace.types'
 
 type Props = {
   active: boolean
@@ -48,27 +49,31 @@ export default function LearningWorkspaceScreen({ active, onModeChange, initialL
   const doc = useDocument()
   const [view, setView] = useState<LearningView>('catalog')
   const [lessonId, setLessonId] = useState<string | null>(null)
+  const [showExample, setShowExample] = useState(false)
+  const example = getLessonExample(lessonId)
   const pendingInitialLesson = useRef(initialLessonId)
 
-  const openLesson = useCallback(async (id: string) => {
+  const openLesson = useCallback(async (id: string, transform?: LessonTransform) => {
     if (!doc.ready || doc.busy || doc.running) return
 
-    // 同じ教材なら編集内容を保持したまま再表示する。
-    if (id === lessonId) {
+    // 通常の再表示では編集内容を保持する。比較は初期状態の手本から作る。
+    if (id === lessonId && !transform && !showExample) {
       setView('editor')
       return
     }
-    if (doc.dirty && !window.confirm('現在の教材には未保存の変更があります。破棄して別の教材を開きますか？')) {
-      return
-    }
+    const question = transform
+      ? '現在の教材には未保存の変更があります。破棄して手本とモジュールの比較を開きますか？'
+      : '現在の教材には未保存の変更があります。破棄して別の教材を開きますか？'
+    if (doc.dirty && !window.confirm(question)) return
 
     // 読み込みが成功するまで、現在の教材を置き換えない。
-    const opened = await doc.navigate({ type: 'lesson', id }, false)
+    const opened = await doc.navigate({ type: 'lesson', id, transform }, false)
     if (opened) {
       setLessonId(id)
+      setShowExample(Boolean(transform))
       setView('editor')
     }
-  }, [doc, lessonId])
+  }, [doc, lessonId, showExample])
 
   useEffect(() => {
     if (!active || !doc.ready || doc.busy || !pendingInitialLesson.current) return
@@ -98,7 +103,15 @@ export default function LearningWorkspaceScreen({ active, onModeChange, initialL
           {editing ? (
             <>
               <LessonWorkspaceInfo onBack={() => setView('catalog')} />
-              <WorkSidebar />
+              {example && (showExample ? (
+                <small>{example.description}</small>
+              ) : (
+                <button type="button" className="sidebar-node-button" disabled={doc.running || doc.busy}
+                  onClick={() => void openLesson(example.lessonId, exampleTransform(example))}>
+                  モジュール化の例を見る
+                </button>
+              ))}
+              <WorkSidebar showModules={false} />
             </>
           ) : (
             <>
@@ -113,7 +126,9 @@ export default function LearningWorkspaceScreen({ active, onModeChange, initialL
           {doc.warning && <small role="alert">{doc.warning}</small>}
           {doc.message && <small role="status">{doc.message}</small>}
         </WorkspaceSidebar>
-        {editing ? <WorkCanvas /> : <LearningCatalog onOpenLesson={(id) => void openLesson(id)} />}
+        {editing ? <WorkCanvas /> : (
+          <LearningCatalog onOpenLesson={(id, transform) => void openLesson(id, transform)} />
+        )}
       </div>
     </>
   )

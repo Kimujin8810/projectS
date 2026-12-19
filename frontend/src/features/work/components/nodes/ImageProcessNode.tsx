@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Handle, Position, useUpdateNodeInternals } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 import { BsSliders } from "react-icons/bs";
+import { asModule } from '@/shared/services/modules/workspace'
+import { operation as getOperation } from '@/shared/services/modules/definition'
 import type { ImageProcessNodeType } from '@/shared/types/node.types'
 import { useWorkspace } from '@/features/work/contexts/WorkspaceContext'
 import ImageDownloadButton from '@/features/work/components/nodes/ImageDownloadButton'
@@ -12,13 +14,15 @@ import '@/features/work/styles/node-parameters-compact.css'
 export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNodeType>) {
   const { isRunning, setParameterValue } = useWorkspace()
   const [isExpanded, setIsExpanded] = useState(false)
+  const [showSteps, setShowSteps] = useState(false)
   const operation = data.operation
+  const custom = asModule(operation)
   const parameters = Object.entries(operation.params)
   const updateNodeInternals = useUpdateNodeInternals()
 
   useEffect(() => {
     updateNodeInternals(id)
-  }, [id, operation, data.imageBase64, data.paramValues, isRunning, isExpanded, updateNodeInternals])
+  }, [id, operation, data.imageBase64, data.paramValues, isRunning, isExpanded, showSteps, updateNodeInternals])
 
   const hasModifiedParameters = parameters.some(([key, param]) => {
     const defaultValue = String(param.default)
@@ -36,24 +40,50 @@ export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNod
       <div className="node-header">{operation.label}</div>
 
       <div className="node-content nodrag nopan">
-        {parameters.length > 0 && (
+        {(custom || parameters.length > 0) && (
           <div className="process-node-summary process-node-settings">
-            <button
-              type="button"
-              className="parameter-toggle nodrag nopan"
-              style={{ pointerEvents: 'auto' }}
-              aria-expanded={isExpanded}
-              aria-controls={`parameters-${id}`}
-              onClick={(event) => {
-                event.stopPropagation()
-                setIsExpanded((previous) => !previous)
-              }}
-              title='パラメータ設定'
-            >
-              {hasModifiedParameters && <span className="parameter-modified-indicator" aria-hidden="true">● </span>}
-              <BsSliders />
-            </button>
+            {custom && (
+              <button
+                type="button"
+                className="parameter-toggle module-steps-toggle nodrag nopan"
+                aria-expanded={showSteps}
+                aria-controls={`module-steps-${id}`}
+                onMouseDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setShowSteps((open) => !open)
+                }}
+              >
+                処理一覧 <span aria-hidden="true">{showSteps ? '▲' : '▼'}</span>
+              </button>
+            )}
+            {parameters.length > 0 && (
+              <button
+                type="button"
+                className="parameter-toggle nodrag nopan"
+                style={{ pointerEvents: 'auto' }}
+                aria-expanded={isExpanded}
+                aria-controls={`parameters-${id}`}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setIsExpanded((previous) => !previous)
+                }}
+                title='パラメータ設定'
+              >
+                {hasModifiedParameters && <span className="parameter-modified-indicator" aria-hidden="true">● </span>}
+                <BsSliders />
+              </button>
+            )}
           </div>
+        )}
+
+        {/* 保存済みの接続順から処理名だけを表示する。表示操作ではノードのデータを変更しない。 */}
+        {custom && (
+          <ol id={`module-steps-${id}`} className="module-step-list nowheel" hidden={!showSteps}>
+            {custom.snapshot.graph.nodes.map((step) => (
+              <li key={step.id}>{getOperation(step.type).label}</li>
+            ))}
+          </ol>
         )}
 
         <div className="node-inputs">

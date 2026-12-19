@@ -168,10 +168,16 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
       if (editor.running) throw new Error('実行を停止してください。')
       if (to.type === 'lesson') {
         // 教材は元の保存先と切り離した新規下書きとして開く。
-        const page = await loadLesson(to.id)
+        const original = await loadLesson(to.id)
+        // 変換に失敗した場合も、現在編集中の教材を保持する。
+        const page = to.transform ? to.transform(original) : original
         if (saveFirst) await persist()
-        // 教材を開いただけでは未保存の編集とは見なさない。
-        activate(page, null, !isLesson, '教材を開きました。入力画像を確認して実行してください。')
+        // モジュール化の例では教材ごとの説明のみを表示する
+        const message = to.transform
+          ? ''
+          : '教材を開きました。入力画像を確認して実行してください。'
+
+        activate(page, null, !isLesson || Boolean(to.transform), message)
         return
       }
       const current = saveFirst ? await persist() : target

@@ -57,7 +57,7 @@ export default function WorkspaceDialog({ question: q, close }: { question: Ques
       {q.type === 'share' && <>
         <h3 id="ws-title">「{q.row.title}」を{q.row.visibility === 'public' ? '非公開に戻す' : '公開する'}</h3>
         <p>{q.row.visibility === 'public' ? '取得済みのコピーは削除されません。'
-          : '名前、説明、処理構成と今後の保存内容を公開します。入力画像は含みません。'}</p>
+          : '名前・説明・処理構成と今後の保存内容を公開します。非公開モジュールも埋め込んだ内部定義は閲覧できます。入力画像は含みません。'}</p>
         <button type="button" onClick={() => answer()}>変更する</button>
       </>}
       <button type="button" onClick={close}>キャンセル</button>

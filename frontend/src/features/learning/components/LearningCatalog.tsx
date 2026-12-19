@@ -1,9 +1,11 @@
 import { FaSearch } from 'react-icons/fa'
+import { LessonModuleActions } from '@/features/modules'
+import type { OpenLesson } from '@/shared/types/workspace.types'
 import { filterLessons } from '../services/lessonCatalog'
 import { useLearning } from '../contexts/LearningContext'
 import LessonCard from './LessonCard'
 
-export default function LearningCatalog({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
+export default function LearningCatalog({ onOpenLesson }: { onOpenLesson: OpenLesson }) {
   const { category, query, onQueryChange } = useLearning()
   const filtered = filterLessons(category, query)
   return (
@@ -21,7 +23,12 @@ export default function LearningCatalog({ onOpenLesson }: { onOpenLesson: (id: s
       </header>
       {filtered.length ? (
         <div className="learning-card-grid" aria-label="教材一覧">
-          {filtered.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} onOpen={onOpenLesson} />)}
+          {filtered.map((lesson) => (
+            <div className="mod-lesson-entry" key={lesson.id}>
+              <LessonCard lesson={lesson} onOpen={onOpenLesson} />
+              <LessonModuleActions lesson={lesson} onOpenLesson={onOpenLesson} />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="learning-empty" role="status">
