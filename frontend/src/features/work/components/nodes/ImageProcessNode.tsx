@@ -90,7 +90,7 @@ export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNod
           {operation.inputs.map((input) => (
             <div key={input.id} className="node-port-row">
               <Handle id={input.id} type="target" position={Position.Left} isConnectable={!isRunning} />
-              <span>{input.label}{input.required && ' *'}</span>
+              <span>入力画像</span>
             </div>
           ))}
         </div>
@@ -201,7 +201,7 @@ export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNod
           <div className="node-outputs">
             {operation.outputs.map((output) => (
               <div key={output.id} className="node-port-row output-port-row">
-                <span>{output.label}</span>
+                <span>出力画像</span>
                 <Handle id={output.id} type="source" position={Position.Right} isConnectable={!isRunning} />
               </div>
             ))}

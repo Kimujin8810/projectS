@@ -85,7 +85,7 @@ export default function ImageInputNode({ id, data }: NodeProps<ImageInputNodeTyp
 
         <div className="node-outputs">
           <div className="node-port-row output-port-row">
-            <span>画像</span>
+            <span>出力画像</span>
             <Handle
               id="image-output"
               type="source"
