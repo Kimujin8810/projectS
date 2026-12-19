@@ -23,9 +23,11 @@ export default function WorkspaceSidebar({ mode, onModeChange, children, workspa
         <WorkspaceInfo title={document.title} description={document.description}
           onTitleChange={document.setTitle} onDescriptionChange={document.setDescription} />
       ) : workspaceInfo}
-      <ModeSwitch mode={mode} onModeChange={onModeChange} />
       {children}
-      <Settings />
+      <div className="workspace-sidebar-controls">
+        <ModeSwitch mode={mode} onModeChange={onModeChange} />
+        <Settings />
+      </div>
     </aside>
   )
 }

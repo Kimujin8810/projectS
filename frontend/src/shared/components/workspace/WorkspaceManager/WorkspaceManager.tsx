@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FaSave } from "react-icons/fa";
+import { FaPencil } from "react-icons/fa6";
 import { MdLaptopChromebook } from "react-icons/md";
 import { useDocument } from '@/shared/contexts/WorkspaceDocumentContext'
 import { useWorkspaceList } from '@/shared/hooks/workspace/useWorkspaceList'
@@ -101,14 +102,14 @@ export default function WorkspaceManager({ title, children }: { title: string; c
     <div className="ws-hub" ref={root}>
       <div className="ws-heading">
         <strong className="workspace-info-heading"><MdLaptopChromebook /> ワークスペース情報</strong>
-        <button type="button" aria-expanded={editing} onClick={() => { hide(); setEditing(!editing) }}>
-          {editing ? '閉じる' : '名前・メモ'}
-        </button>
+        <button type="button" title="新規ワークスペース" disabled={doc.running} onClick={create}>新規作成</button>
       </div>
       <div className="ws-picker">
         <button ref={selector} type="button" aria-expanded={expanded} onClick={toggle}
           title={label}><span>{label}</span><b aria-hidden="true">⌄</b></button>
-        <button type="button" title="新規ワークスペース" disabled={doc.running} onClick={create}>＋</button>
+        <button type="button" aria-expanded={editing} onClick={() => { hide(); setEditing(!editing) }}>
+          <FaPencil size={16}/>
+        </button>
       </div>
       {editing && <div className="ws-edit">{children}
         <button type="button" onClick={() => void doc.save(true)}>別の非公開コピーを保存</button>

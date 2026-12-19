@@ -134,7 +134,7 @@ html[data-theme="light"] .ws-hub :is(.ws-danger, [role="alert"]) {
   min-width: 0;
 }
 
-.ws-picker [aria-expanded="true"] {
+.ws-picker button:first-child[aria-expanded="true"] {
   border-color: var(--focus);
 }
 
@@ -154,7 +154,7 @@ html[data-theme="light"] .ws-hub :is(.ws-danger, [role="alert"]) {
   width: 40px;
   padding: 0;
   font-size: 21px;
-  color: var(--focus);
+  color: var(--text-color);
 }
 
 .ws-status span {
@@ -163,8 +163,11 @@ html[data-theme="light"] .ws-hub :is(.ws-danger, [role="alert"]) {
 }
 
 .ws-status button {
-  padding: 5px 16px;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 39px;
+  padding: 0;
 }
 
 .ws-dot {
