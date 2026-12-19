@@ -1,4 +1,4 @@
-// ワークスペースの未保存状態を検出し、通常作業の下書きと離脱確認を管理する。
+// ワークスペースの未保存状態を検出し通常作業の下書きと離脱確認を管理する
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Viewport } from '@xyflow/react'
 import { createWorkspaceRequest } from '@/shared/services/workspaceSerializer'
@@ -14,7 +14,7 @@ export function useWorkspaceBackup(
   const [warning, setWarning] = useState('')
   const [dirty, setDirty] = useState(false)
   const reset = useRef(false)
-  // 現在の編集内容から保存・下書き用のリクエストデータを生成する。
+  // 現在の編集内容から保存・下書き用のリクエストデータを生成する
   const request = useMemo(() => ({
     ...createWorkspaceRequest(title, description, { nodes, edges, viewport }),
     title, // 入力途中の空白を含めて下書きに残す
@@ -31,7 +31,7 @@ export function useWorkspaceBackup(
     setDirty(next)
   }
 
-  // 編集内容と入力画像の変更を検出し、未保存状態と下書き保存を更新する。
+  // 編集内容と入力画像の変更を検出し未保存状態と下書き保存を更新する
   useLayoutEffect(() => {
     if (!ready) return
     const prev = previous.current
@@ -52,7 +52,7 @@ export function useWorkspaceBackup(
   // 離脱時にネットワーク保存は行わない。未保存の間だけブラウザの確認を有効にする。
   useEffect(() => {
     if (!dirty) return
-    // 未保存の変更があるときにブラウザの離脱確認を有効にする。
+    // 未保存の変更があるときにブラウザの離脱確認を有効にする
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = true

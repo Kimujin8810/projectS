@@ -6,7 +6,7 @@ import { shareUrl } from '@/shared/services/workspaceUrl'
 export default function WorkspaceShare({ id }: { id: string }) {
   const [status, setStatus] = useState('')
   const url = shareUrl(id)
-  // 共有URLをクリップボードへコピーし、結果を表示する。
+  // 共有URLをクリップボードへコピーし結果を表示する
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)

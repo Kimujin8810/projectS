@@ -17,7 +17,7 @@ import '../styles/work-layout.css'
 import '../styles/work-theme.css'
 import '../styles/workspace-run-panel.css'
 
-// 各ブロックに削除ボタンを追加し、実行中は削除を無効にする。
+// 各ブロックに削除ボタンを追加し実行中は削除を無効にする
 function NodeWithDeleteButton({ nodeId, children }: { nodeId: string; children: ReactNode }) {
   const { isRunning, deleteNode } = useWorkspace()
 
@@ -43,7 +43,7 @@ function NodeWithDeleteButton({ nodeId, children }: { nodeId: string; children: 
   )
 }
 
-// 画像入力ノードを削除ボタン付きで表示する。
+// 画像入力ノードを削除ボタン付きで表示する
 function DeletableImageInputNode(props: NodeProps<ImageInputNodeType>) {
   return (
     <NodeWithDeleteButton nodeId={props.id}>
@@ -52,7 +52,7 @@ function DeletableImageInputNode(props: NodeProps<ImageInputNodeType>) {
   )
 }
 
-// 画像処理ノードを削除ボタン付きで表示する。
+// 画像処理ノードを削除ボタン付きで表示する
 function DeletableImageProcessNode(props: NodeProps<ImageProcessNodeType>) {
   return (
     <NodeWithDeleteButton nodeId={props.id}>
@@ -66,7 +66,7 @@ const nodeTypes: NodeTypes = {
   imageProcess: DeletableImageProcessNode,
 }
 
-// React Flowのキャンバス、実行・停止操作、接続・状態表示を構成する。
+// React Flowのキャンバスと実行・停止操作および接続・状態表示を構成する
 export default function WorkCanvas() {
   const {
     document, displayNodes, edges, isRunning, isStopping, hasSelectedNodes,

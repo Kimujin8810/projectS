@@ -11,7 +11,7 @@ const { operations } = operationsJson as OperationCatalog
 
 type Props = { showModules?: boolean }
 
-// 画像入力・画像処理一覧と、必要に応じて自作モジュール機能を表示する。
+// 画像入力・画像処理一覧と必要に応じて自作モジュール機能を表示する
 export default function WorkSidebar({ showModules = true }: Props) {
   const { displayNodes, edges, isRunning, isStopping, addImageNode, addProcessNode } = useWork()
   return (

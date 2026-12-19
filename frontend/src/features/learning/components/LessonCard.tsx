@@ -5,7 +5,7 @@ import { categoryLabels, getLessonCategory, getLessonFlow } from '../services/le
 import { lessonUrl } from '@/shared/services/workspaceUrl'
 import type { LessonDefinition } from '../types/lesson.types'
 
-// 教材の入力・出力画像のプレビューを表示する。
+// 教材の入力・出力画像のプレビューを表示する
 function Preview({ label, fileName }: { label: string; fileName?: string }) {
   const src = getLessonImageUrl(fileName)
   return (
@@ -20,7 +20,7 @@ function Preview({ label, fileName }: { label: string; fileName?: string }) {
 
 type Props = { lesson: LessonDefinition; onOpen: (id: string) => void }
 
-// 教材の画像・処理手順・難易度を表示し、選択時に教材を開く。
+// 教材の画像・処理手順・難易度を表示し選択時に教材を開く
 export default function LessonCard({ lesson, onOpen }: Props) {
   const category = getLessonCategory(lesson)
   return (

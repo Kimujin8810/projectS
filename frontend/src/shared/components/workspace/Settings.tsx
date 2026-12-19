@@ -6,24 +6,24 @@ import { BsGear } from 'react-icons/bs'
 
 import AccountSection from "@/components/auth/AccountSection"
 
-// テーマ選択とアカウント情報を含む設定メニューを管理する。
+// テーマ選択とアカウント情報を含む設定メニューを管理する
 function Settings() {
   const { themeMode, setThemeMode } = useTheme()
   const [isOpen, setIsOpen] = useState(false)
   const settingsRef = useRef<HTMLElement>(null)
 
-  // 設定メニューを開いている間だけ外側クリックとEscapeキーを監視する。
+  // 設定メニューを開いている間だけ外側クリックとEscapeキーを監視する
   useEffect(() => {
     if (!isOpen) return
 
-    // 設定メニュー外のクリックを検出してメニューを閉じる。
+    // 設定メニュー外のクリックを検出してメニューを閉じる
     const closeOnOutsideClick = (event: PointerEvent) => {
       const target = event.target as Node
       if (!settingsRef.current?.contains(target)) {
         setIsOpen(false)
       }
     }
-    // Escapeキーの入力で設定メニューを閉じる。
+    // Escapeキーの入力で設定メニューを閉じる
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false)
     }

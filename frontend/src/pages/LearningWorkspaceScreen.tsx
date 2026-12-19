@@ -1,4 +1,4 @@
-// 教材一覧と教材ワークスペースの表示・切り替えを管理する。
+// 教材一覧と教材ワークスペースの表示・切り替えを管理
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WorkSidebar, WorkCanvas } from '@/features/work'
 import { LearningCatalog, LearningNavigation } from '@/features/learning'
@@ -16,7 +16,7 @@ type Props = {
 
 type LearningView = 'catalog' | 'editor'
 
-// 教材ワークスペースの操作と教材情報を表示する。
+// 教材ワークスペースの操作と教材情報を表示する
 function LessonWorkspaceInfo({ onBack }: { onBack: () => void }) {
   const doc = useDocument()
 
@@ -46,7 +46,7 @@ function LessonWorkspaceInfo({ onBack }: { onBack: () => void }) {
   )
 }
 
-// 教材一覧と教材の編集画面を切り替え、教材の選択状態を管理する。
+// 教材一覧と教材の編集画面を切り替え教材の選択状態を管理する
 export default function LearningWorkspaceScreen({ active, onModeChange, initialLessonId }: Props) {
   const doc = useDocument()
   const [view, setView] = useState<LearningView>('catalog')
@@ -55,7 +55,7 @@ export default function LearningWorkspaceScreen({ active, onModeChange, initialL
   const example = getLessonExample(lessonId)
   const pendingInitialLesson = useRef(initialLessonId)
 
-  // 選択した教材を読み込み、必要に応じて比較用フローに変換して開く。
+  // 選択した教材を読み込み必要に応じて比較用フローに変換して開く
   const openLesson = useCallback(async (id: string, transform?: LessonTransform) => {
     if (!doc.ready || doc.busy || doc.running) return
 
@@ -78,7 +78,7 @@ export default function LearningWorkspaceScreen({ active, onModeChange, initialL
     }
   }, [doc, lessonId, showExample])
 
-  // 教材への直接リンクが指定されている場合に、準備完了後にその教材を開く。
+  // 教材への直接リンクが指定されている場合に準備完了後にその教材を開く
   useEffect(() => {
     if (!active || !doc.ready || doc.busy || !pendingInitialLesson.current) return
     const id = pendingInitialLesson.current
@@ -88,7 +88,7 @@ export default function LearningWorkspaceScreen({ active, onModeChange, initialL
 
   if (!active) return null
 
-  // 実行状態と通信状態を確認し、学習画面から作業画面へ切り替える。
+  // 実行状態と通信状態を確認し学習画面から作業画面へ切り替える
   function changeMode(mode: WorkspaceMode) {
     if (mode === 'learn') return
     if (doc.running) {

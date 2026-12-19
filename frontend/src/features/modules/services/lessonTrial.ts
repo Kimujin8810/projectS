@@ -12,7 +12,7 @@ export function getLessonExample(id: string | null) {
     return examples.find((example) => example.lessonId === id)
 }
 
-// 教材の定義から比較用モジュールを組み込む変換関数を作る。
+// 教材の定義から比較用モジュールを組み込む変換関数を作る
 export function exampleTransform(example: typeof examples[number]) {
     return (page: Restored) => {
         const { nodes, edges } = fromFlow(page.nodes, page.edges)

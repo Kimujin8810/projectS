@@ -6,24 +6,24 @@ import type { Definition, Exposed, ModuleSource, SourceNode, Step } from '@/shar
 const { operations } = catalog as OperationCatalog
 const invalid = 'モジュールの形式または端子が正しくありません。'
 
-// 条件を検証し、満たさない場合はエラーを投げる。
+// 条件を検証し満たさない場合はエラーを投げる
 export function check(value: unknown, message = invalid): asserts value {
     if (!value) throw new Error(message)
 }
 
-// 配列ではないオブジェクトであることを検証してレコードとして返す。
+// 配列ではないオブジェクトであることを検証してレコードとして返す
 export function record(value: unknown): Record<string, unknown> {
     check(value && typeof value === 'object' && !Array.isArray(value))
     return value as Record<string, unknown>
 }
 
-// 値が配列であることを検証する。
+// 値が配列であることを検証する
 export function list(value: unknown) {
     check(Array.isArray(value))
     return value as unknown[]
 }
 
-// 使用可能な識別子の形式か検証する。
+// 使用可能な識別子の形式か検証する
 function identifier(value: unknown) {
     check(typeof value === 'string' && /^[a-zA-Z0-9_-]+$/.test(value) &&
         !Object.hasOwn(Object.prototype, value))
@@ -39,7 +39,7 @@ export function operation(type: string) {
     return op
 }
 
-// パラメータ定義に従い数値の型と範囲を検証する。
+// パラメータ定義に従い数値の型と範囲を検証する
 function numberValue(value: unknown, spec: ParameterDefinition) {
     check(typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''),
         spec.label + 'を入力してください。')
@@ -49,7 +49,7 @@ function numberValue(value: unknown, spec: ParameterDefinition) {
     return n
 }
 
-// 単一処理の種類と設定を検証し、保存用のステップに変換する。
+// 単一処理の種類と設定を検証し保存用のステップに変換する
 function step(node: SourceNode): Step {
     const op = operation(node.type)
     const params = node.params === undefined ? {} : record(node.params)
@@ -185,7 +185,7 @@ export function parseDefinition(raw: unknown): Definition {
     }
 }
 
-// 公開パラメータが参照する内部処理とパラメータ定義を取得する。
+// 公開パラメータが参照する内部処理とパラメータ定義を取得する
 export function parameterSpec(def: Definition, p: Exposed) {
     const [id, key] = p.target.split('.')
     const n = def.graph.nodes.find((item) => item.id === id)!

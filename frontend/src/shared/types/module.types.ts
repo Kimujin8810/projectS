@@ -31,5 +31,5 @@ export type Definition = {
 }
 export type ModuleRef = { id: string; version: number }
 export type Snapshot = Definition & { title: string }
-// モジュールIDと版番号を組み合わせた識別キーを生成する。
+// モジュールIDと版番号を組み合わせた識別キーを生成する
 export const moduleKey = (ref: ModuleRef) => ref.id + '@' + ref.version

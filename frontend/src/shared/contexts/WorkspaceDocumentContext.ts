@@ -11,7 +11,7 @@ type Value = ReturnType<typeof useWorkspaceDocument> & {
 }
 export const WorkspaceDocumentContext = createContext<Value | null>(null)
 
-// ワークスペースの共通文書管理Contextを取得する。
+// ワークスペースの共通文書管理Contextを取得する
 export function useDocument() {
   const value = useContext(WorkspaceDocumentContext)
   if (!value) throw new Error('WorkspaceDocumentContext が未設定です。')

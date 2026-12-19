@@ -29,7 +29,7 @@ type WorkspaceContextType = {
 export const WorkspaceContext =
     createContext<WorkspaceContextType | null>(null)
 
-// ノード操作用のContextを取得し、Provider未設定時にはエラーにする。
+// ノード操作用のContextを取得しProvider未設定時にはエラーにする
 export function useWorkspace() {
     const context = useContext(WorkspaceContext)
     if (!context) {

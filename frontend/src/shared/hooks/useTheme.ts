@@ -24,7 +24,7 @@ function getSavedTheme(): ThemeMode {
 export function useTheme() {
   // 選択中のテーマ
   const [themeMode, setThemeMode] = useState<ThemeMode>(getSavedTheme)
-  // テーマの適用・保存とOSの配色変更に対応するイベント監視を行う。
+  // テーマの適用・保存とOSの配色変更に対応するイベント監視を行う
   useLayoutEffect(() => {
     // OSのダークモード設定を取得
     const mediaQuery = window.matchMedia(

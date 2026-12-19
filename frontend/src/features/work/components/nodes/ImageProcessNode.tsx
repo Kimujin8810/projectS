@@ -12,7 +12,7 @@ import ImageDownloadButton from '@/features/work/components/nodes/ImageDownloadB
 import '@/features/work/styles/node-collapse.css'
 import '@/features/work/styles/node-parameters-compact.css'
 
-// 画像処理ノードの画面とパラメータ操作を構成する。
+// 画像処理ノードの画面とパラメータ操作を構成する
 export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNodeType>) {
   const { isRunning, setParameterValue } = useWorkspace()
   const [isExpanded, setIsExpanded] = useState(false)
@@ -22,7 +22,7 @@ export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNod
   const parameters = Object.entries(operation.params)
   const updateNodeInternals = useUpdateNodeInternals()
 
-  // 表示内容やパラメータの変化に応じてReact Flowのノード内部情報を更新する。
+  // 表示内容やパラメータの変化に応じてReact Flowのノード内部情報を更新する
   useEffect(() => {
     updateNodeInternals(id)
   }, [id, operation, data.imageBase64, data.paramValues, isRunning, isExpanded, showSteps, updateNodeInternals])
@@ -32,7 +32,7 @@ export default function ImageProcessNode({ id, data }: NodeProps<ImageProcessNod
     return (data.paramValues[key] ?? defaultValue) !== defaultValue
   })
 
-  // すべてのパラメータを画像処理定義の初期値へ戻す。
+  // すべてのパラメータを画像処理定義の初期値へ戻す
   const resetAllParameters = () => {
     for (const [key, param] of parameters) {
       setParameterValue(id, key, String(param.default))

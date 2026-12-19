@@ -1,4 +1,4 @@
-// マイワークスペース・公開一覧の取得・再取得・追加読み込みを管理する。
+// マイワークスペース・公開一覧の取得・再取得・追加読み込みを管理する
 import { useEffect, useState } from 'react'
 import { ListWorkspaces } from '@/api/v1/workspaces/client'
 import type { ListWorkspacesResponseType } from '@/shared/types/api.db.types'
@@ -14,11 +14,11 @@ export function useWorkspaceList(scope: 'mine' | 'public', version: number, enab
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
 
-  // 公開範囲・取得ページ・更新番号などに応じて一覧を読み込み直す。
+  // 公開範囲・取得ページ・更新番号などに応じて一覧を読み込み直す
   useEffect(() => {
     if (!enabled) return
     let current = true
-    // 取得済みのページ数まで一覧を再取得し、重複を除いて状態に反映する。
+    // 取得済みのページ数まで一覧を再取得し重複を除いて状態に反映する
     const refresh = async () => {
       setError('')
       setLoading(true)
@@ -46,9 +46,9 @@ export function useWorkspaceList(scope: 'mine' | 'public', version: number, enab
 
   return {
     items, more, loading, error,
-    // 一覧の再取得を要求する。
+    // 一覧の再取得を要求する
     refresh: () => setRetry((n) => n + 1),
-    // 追加データがあり、通信中でなければ次のページを取得する。
+    // 追加データがあり通信中でなければ次のページを取得する
     next: () => { if (!loading && more) setPages((n) => n + 1) },
   }
 }

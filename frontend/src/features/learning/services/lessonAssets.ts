@@ -4,7 +4,7 @@ const lessonImages = import.meta.glob<string>(
   { eager: true, query: '?url', import: 'default' },
 )
 
-// 指定ファイル名に対応する教材画像のURLを取得する。
+// 指定ファイル名に対応する教材画像のURLを取得する
 export function getLessonImageUrl(fileName?: string): string | undefined {
   if (!fileName) return undefined
   return lessonImages[`../assets/${fileName}`] ??
@@ -26,10 +26,10 @@ export async function loadLessonImage(fileName: string): Promise<string> {
   const blob = new Blob([buffer], { type })
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    // 読み込んだ画像がData URLの文字列なら返し、変換に失敗した場合はエラーにする。
+    // 読み込んだ画像がData URLの文字列なら返し変換に失敗した場合はエラーにする
     reader.onload = () => typeof reader.result === 'string'
       ? resolve(reader.result) : reject(new Error('教材画像の変換に失敗しました。'))
-    // 画像の読み込みに失敗した場合はエラーにする。
+    // 画像の読み込みに失敗した場合はエラーにする
     reader.onerror = () => reject(new Error('教材画像の読み込みに失敗しました。'))
     reader.readAsDataURL(blob)
   })

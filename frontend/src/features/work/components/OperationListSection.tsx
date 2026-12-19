@@ -13,7 +13,7 @@ type OperationListSectionProps = {
   onAddProcessNode: (operation: OperationDefinition) => void
 }
 
-// 画像入力と画像処理の追加ボタンを表示し、検索と折りたたみを管理する。
+// 画像入力と画像処理の追加ボタンを表示し検索と折りたたみを管理する
 export default function OperationListSection({
   children,
   operations,

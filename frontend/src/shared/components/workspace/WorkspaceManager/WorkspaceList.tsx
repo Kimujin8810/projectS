@@ -12,7 +12,7 @@ type Props = {
   menu: (row: WorkspaceRow, anchor: HTMLElement) => void
 }
 
-// 自分または公開中のワークスペースの行と操作ボタンを表示する。
+// 自分または公開中のワークスペースの行と操作ボタンを表示する
 export default function WorkspaceList({ rows, active, menuId, mine, running, open, menu }: Props) {
   // 4 行半を見せ、5 件目からこの領域だけをスクロールする。
   return (

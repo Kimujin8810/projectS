@@ -15,6 +15,6 @@ const catalog = [
 export const sampleImages: SampleImage[] = catalog.flatMap(({ file, name, hint }) => {
     const url = getLessonImageUrl(file)
     if (!url) return []
-    // 利用可能な画像を候補に追加し、選択された画像の読み込み関数を設定する。
+    // 利用可能な画像を候補に追加し選択された画像の読み込み関数を設定する
     return [{ id: file, name, hint, url, load: () => loadLessonImage(file) }]
 })

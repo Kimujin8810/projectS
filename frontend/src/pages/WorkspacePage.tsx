@@ -1,4 +1,4 @@
-// 作業・学習モードを切り替え、両方の独立した編集状態を保持するページ
+// 作業・学習モードを切り替え両方の独立した編集状態を保持するページ
 import { useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import { WorkProvider, WorkSidebar, WorkCanvas } from '@/features/work'
@@ -18,12 +18,12 @@ type ScreenProps = {
   onModeChange: (mode: WorkspaceMode) => void
 }
 
-// 作業画面のサイドバー・キャンバス・サンプル画像候補を提供する。
+// 作業画面のサイドバー・キャンバス・サンプル画像候補を提供する
 function WorkspaceScreen({ active, onModeChange }: ScreenProps) {
   const document = useDocument()
   if (!active) return null
 
-  // 実行状態と通信状態を確認し、作業画面から学習画面へ切り替える。
+  // 実行状態と通信状態を確認し作業画面から学習画面へ切り替える
   function changeMode(mode: WorkspaceMode) {
     if (mode === 'work') return
     if (document.running) {
@@ -48,7 +48,7 @@ function WorkspaceScreen({ active, onModeChange }: ScreenProps) {
   )
 }
 
-// 独立した作業用・教材用のProviderとアクティブなモードを管理する。
+// 独立した作業用・教材用のProviderとアクティブなモードを管理する
 export default function WorkspacePage() {
   // 作業側が URL を正規化する前に、従来の教材リンクを取得する。
   const [initialLessonId] = useState(() => new URLSearchParams(location.search).get('lessonId'))

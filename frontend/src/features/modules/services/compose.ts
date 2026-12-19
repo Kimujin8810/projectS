@@ -44,7 +44,7 @@ export function rememberChecks(parts: Part[], definition: Definition, targets: s
     })
 }
 
-// 各手順で保持した非公開設定から、現在の公開パラメータの対象を復元する。
+// 各手順で保持した非公開設定から現在の公開パラメータの対象を復元する
 export function checkedTargets(parts: Part[], definition: Definition): string[] {
     const unchecked = new Set<string>()
     let index = 0

@@ -7,18 +7,18 @@ import SampleImagePicker from './SampleImagePicker'
 import { useWorkspace } from '@/features/work/contexts/WorkspaceContext'
 import type { ImageInputNodeType } from '@/shared/types/node.types'
 
-// 画像入力ノードのプレビュー・ファイル選択・サンプル画像選択を表示する。
+// 画像入力ノードのプレビュー・ファイル選択・サンプル画像選択を表示する
 export default function ImageInputNode({ id, data }: NodeProps<ImageInputNodeType>) {
   const { isRunning, setInputImage } = useWorkspace()
   const inputRef = useRef<HTMLInputElement>(null)
   const readerRef = useRef<FileReader | null>(null)
 
-  // ノードが破棄されたとき、読み込み途中の画像ファイルを中断する。
+  // ノードが破棄されたとき読み込み途中の画像ファイルを中断する
   useEffect(() => {
     return () => readerRef.current?.abort()
   }, [])
 
-  // 選択された画像ファイルを読み込み、対象ノードの入力画像を更新する。
+  // 選択された画像ファイルを読み込み対象ノードの入力画像を更新する
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget
     const file = input.files?.[0]
@@ -29,7 +29,7 @@ export default function ImageInputNode({ id, data }: NodeProps<ImageInputNodeTyp
     readerRef.current?.abort()
     const reader = new FileReader()
     readerRef.current = reader
-    // 画像の読み込み完了後、Data URLを対象ノードへ反映する。
+    // 画像の読み込み完了後Data URLを対象ノードへ反映する
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setInputImage(id, reader.result)

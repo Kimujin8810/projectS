@@ -11,7 +11,7 @@ type LearningState = {
 
 export const LearningContext = createContext<LearningState | null>(null)
 
-// 教材のカテゴリーと検索条件をContextから取得する。
+// 教材のカテゴリーと検索条件をContextから取得する
 export function useLearning() {
   const value = useContext(LearningContext)
   if (!value) throw new Error('LearningProvider が未設定です。')

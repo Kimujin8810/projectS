@@ -3,7 +3,7 @@ import { lessonCategories } from '@/features/learning/services/lessonCatalog'
 import { FaBook } from "react-icons/fa";
 import { useLearning } from '../contexts/LearningContext'
 
-// 教材のカテゴリー選択ボタンを表示し、選択時に共有状態を更新する。
+// 教材のカテゴリー選択ボタンを表示し選択時に共有状態を更新する
 export default function LearningNavigation() {
   const { category, onCategoryChange } = useLearning()
   return (

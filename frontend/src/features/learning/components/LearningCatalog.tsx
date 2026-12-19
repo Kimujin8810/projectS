@@ -6,7 +6,7 @@ import { filterLessons } from '../services/lessonCatalog'
 import { useLearning } from '../contexts/LearningContext'
 import LessonCard from './LessonCard'
 
-// 選択カテゴリーと検索語で教材を絞り込み、カード一覧を表示する。
+// 選択カテゴリーと検索語で教材を絞り込みカード一覧を表示する
 export default function LearningCatalog({ onOpenLesson }: { onOpenLesson: OpenLesson }) {
   const { category, query, onQueryChange } = useLearning()
   const filtered = filterLessons(category, query)

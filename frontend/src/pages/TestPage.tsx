@@ -236,7 +236,7 @@ const WORKFLOWS: WorkflowPreset[] = [
   },
 ]
 
-// 選択中のプリセットから各パラメータの初期値を生成する。
+// 選択中のプリセットから各パラメータの初期値を生成する
 function getInitialParameters(preset: WorkflowPreset): Record<string, number> {
   return Object.fromEntries(
     preset.controls.map((control) => [
@@ -246,7 +246,7 @@ function getInitialParameters(preset: WorkflowPreset): Record<string, number> {
   )
 }
 
-// 画面のパラメータ値をノードID別のAPI送信形式に変換する。
+// 画面のパラメータ値をノードID別のAPI送信形式に変換する
 function createParamsByNode(
   preset: WorkflowPreset,
   values: Record<string, number>,
@@ -262,7 +262,7 @@ function createParamsByNode(
   )
 }
 
-// セッションの生成・レンダー・停止とプレビューの表示を管理する。
+// セッションの生成・レンダー・停止とプレビューの表示を管理する
 export default function TestPage() {
   const [image, setImage] = useState<File | null>(null)
   const [preset, setPreset] = useState(WORKFLOWS[0])
@@ -282,12 +282,12 @@ export default function TestPage() {
   const isActiveRef = useRef(false)
   const objectUrlsRef = useRef<string[]>([])
 
-  // 画面が破棄されたとき、生成済みの画像URLを解放する。
+  // 画面が破棄されたとき生成済みの画像URLを解放する
   useEffect(() => {
     return () => objectUrlsRef.current.forEach(URL.revokeObjectURL)
   }, [])
 
-  // 指定されたフローと設定でレンダーし、古い応答を除いて結果を反映する。
+  // 指定されたフローと設定でレンダーし古い応答を除いて結果を反映する
   const runRender = async (
     sessionId: string,
     selectedPreset: WorkflowPreset,
@@ -340,7 +340,7 @@ export default function TestPage() {
     }
   }
 
-  // 選択したテストフローへ切り替え、パラメータと表示状態を初期化する。
+  // 選択したテストフローへ切り替えパラメータと表示状態を初期化する
   const selectWorkflow = (nextPreset: WorkflowPreset) => {
     if (nextPreset.id === preset.id || isActiveRef.current) return
     setPreset(nextPreset)
@@ -352,7 +352,7 @@ export default function TestPage() {
     setStatus('')
   }
 
-  // 入力画像と選択フローを送信して処理セッションを作成する。
+  // 入力画像と選択フローを送信して処理セッションを作成する
   const createSession = async () => {
     if (!image || isActiveRef.current || isSubmitting) return
 
@@ -385,7 +385,7 @@ export default function TestPage() {
     }
   }
 
-  // 実行状態を解除して応答を無効化し、セッションを削除する。
+  // 実行状態を解除して応答を無効化しセッションを削除する
   const stopSession = async () => {
     if (!isActiveRef.current) return
     isActiveRef.current = false
@@ -414,7 +414,7 @@ export default function TestPage() {
     }
   }
 
-  // セッション実行中にパラメータやレンダーモードが変更されたら再レンダーを予約する。
+  // セッション実行中にパラメータやレンダーモードが変更されたら再レンダーを予約する
   useEffect(() => {
     if (!session) return
     const timer = window.setTimeout(() => {
@@ -586,12 +586,12 @@ export default function TestPage() {
   )
 }
 
-// 生成したオブジェクトURLを解放する。
+// 生成したオブジェクトURLを解放する
 function revokeObjectUrl(url: string) {
   URL.revokeObjectURL(url)
 }
 
-// 新しい画像のデコード後にプレビューを滑らかに切り替える。
+// 新しい画像のデコード後にプレビューを滑らかに切り替える
 function CrossfadeImage({
   src,
   alt,
@@ -607,7 +607,7 @@ function CrossfadeImage({
   const [incomingSrc, setIncomingSrc] = useState('')
   const [fadeKey, setFadeKey] = useState(0)
 
-  // 新しいプレビュー画像を先にデコードし、表示画像の切り替えを開始する。
+  // 新しいプレビュー画像を先にデコードし表示画像の切り替えを開始する
   useEffect(() => {
     if (!src || src === displayedSrc) return
 

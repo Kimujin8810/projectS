@@ -18,7 +18,7 @@ function Actions({ row, onManage }: { row: Row; onManage: NonNullable<Props['onM
     const id = useId()
     const menu = useRef<HTMLDivElement>(null)
 
-    // 操作メニューを閉じて、選択されたモジュール操作を実行する。
+    // 操作メニューを閉じて選択されたモジュール操作を実行する
     function act(action: ModuleAction) {
         menu.current?.hidePopover()
         onManage(row, action)
@@ -46,7 +46,7 @@ function Actions({ row, onManage }: { row: Row; onManage: NonNullable<Props['onM
     </>
 }
 
-// モジュールの一覧と追加・管理操作を表示する。
+// モジュールの一覧と追加・管理操作を表示する
 export default function ModuleRows({ rows, onAdd, onDetail, onManage }: Props) {
     return <div className="mod-list" onScroll={(e) => {
         e.currentTarget.querySelector<HTMLElement>(':popover-open')?.hidePopover()

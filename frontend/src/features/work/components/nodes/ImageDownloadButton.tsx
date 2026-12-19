@@ -9,7 +9,7 @@ type ImageDownloadButtonProps = {
   fileName: string
 }
 
-// PNG形式で画像を保存するボタンと保存状態・エラーを表示する。
+// PNG形式で画像を保存するボタンと保存状態・エラーを表示する
 export default function ImageDownloadButton({
   imageSource,
   fileName,

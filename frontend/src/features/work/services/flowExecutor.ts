@@ -18,7 +18,7 @@ import type {
 
 const PREVIEWS_PER_RENDER = 3
 
-// パラメータの入力値を検証してAPI送信用の数値へ変換する。
+// パラメータの入力値を検証してAPI送信用の数値へ変換する
 function createParams(data: ImageProcessNodeData): Record<string, number> {
   const params: Record<string, number> = {}
 
@@ -47,7 +47,7 @@ function createParams(data: ImageProcessNodeData): Record<string, number> {
   return params
 }
 
-// ノードと接続線を検証し、APIで実行するフローの定義を作る。
+// ノードと接続線を検証しAPIで実行するフローの定義を作る
 function createExecutionPlan(nodes: AppNode[], edges: Edge[]) {
   const nodeById = new Map(nodes.map((node) => [node.id, node]))
   const processNodes = nodes.filter(
@@ -226,7 +226,7 @@ function readImageForDisplay(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
 
-    // 処理結果が文字列へ変換できた場合に返し、失敗した場合はエラーにする。
+    // 処理結果が文字列へ変換できた場合に返し失敗した場合はエラーにする
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         resolve(reader.result)
@@ -235,7 +235,7 @@ function readImageForDisplay(blob: Blob): Promise<string> {
       }
     }
 
-    // 結果画像の読み込み失敗をエラーとして通知する。
+    // 結果画像の読み込み失敗をエラーとして通知する
     reader.onerror = () => {
       reject(reader.error ?? new Error('処理結果の画像を読み込めませんでした'))
     }
@@ -244,7 +244,7 @@ function readImageForDisplay(blob: Blob): Promise<string> {
   })
 }
 
-// フローを一括実行して各処理結果を取得し、セッションを後処理する。
+// フローを一括実行して各処理結果を取得しセッションを後処理する
 export async function executeFlow(
   nodes: AppNode[],
   edges: Edge[],
@@ -262,7 +262,7 @@ export async function executeFlow(
     updateProcessNode(id, { status: 'waiting', imageBase64: '', error: '' })
   }
 
-  // 取得した画像を表示用データに変換して対象ノードの処理状態を更新する。
+  // 取得した画像を表示用データに変換して対象ノードの処理状態を更新する
   async function showResult(id: string, blob: Blob) {
     if (blob.size === 0) {
       throw new Error('処理結果の画像が空です')
