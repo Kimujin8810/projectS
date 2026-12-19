@@ -177,7 +177,7 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
         //   ? ''
         //   : ''
 
-        // // activate(page, null, !isLesson || Boolean(to.transform), message)
+        activate(page, null, !isLesson || Boolean(to.transform), message)
         return
       }
       const current = saveFirst ? await persist() : target

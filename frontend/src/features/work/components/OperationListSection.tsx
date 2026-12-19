@@ -46,14 +46,11 @@ export default function OperationListSection({
           <span aria-hidden="true">{isExpanded ? '▲' : '▼'}</span>
         </button>
       </h2>
-
       <div
         id={sectionId}
         className="sidebar-section-content"
         hidden={!isExpanded}
       >
-        {/* 画像入力は検索結果にかかわらず、一覧の先頭に表示する。 */}
-        {children}
         <input
           id={searchId}
           type="search"
@@ -63,13 +60,14 @@ export default function OperationListSection({
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
         />
-
         <div
           className="operation-list-scroll"
           role="region"
-          aria-label="画像処理の検索結果"
+          aria-label="画像処理一覧"
           tabIndex={0}
         >
+          {/* 画像入力は検索結果にかかわらず表示する */}
+          {children}
           {filteredOperations.map((operation) => (
             <button
               key={operation.type}
@@ -82,7 +80,6 @@ export default function OperationListSection({
               <span className="sidebar-node-button-label">{operation.label}</span>
             </button>
           ))}
-
           {filteredOperations.length === 0 && (
             <p className="sidebar-no-results">
               該当する画像処理がありません。
