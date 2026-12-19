@@ -1,3 +1,4 @@
+// 画像入力ノードを追加するボタンを表示
 import { useId } from 'react'
 import { BsPlus } from 'react-icons/bs'
 
@@ -6,6 +7,7 @@ type ImageInputSectionProps = {
   onAddImageNode: () => void
 }
 
+// 画像入力ノードを追加するボタンを表示し、実行中は追加を禁止する。
 export default function ImageInputSection({
   isRunning,
   onAddImageNode,

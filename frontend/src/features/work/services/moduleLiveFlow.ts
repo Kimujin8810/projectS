@@ -1,3 +1,4 @@
+// 自作モジュールを内部処理に展開し、通常の画像処理セッションと連携する。
 import type { Edge } from '@xyflow/react'
 import type { AppNode, ImageProcessNodeType } from '@/shared/types/node.types'
 import { getLiveFlowError, startLiveFlow } from './liveFlowExecutor'
@@ -64,6 +65,7 @@ export function compileFlow(nodes: AppNode[], edges: Edge[], expandIds?: Readonl
             })
         })
     }
+    // 内部ノードIDをキャンバス上のノードIDへ対応付けて重複を除く。
     const toCanvas = (ids: readonly string[]) => [...new Set(ids.map((id) => owners.get(id) ?? id))]
     return { project, edges: [...external, ...links], owners, paths, toCanvas }
 }
@@ -77,11 +79,14 @@ export function startModuleFlow(nodes: AppNode[], edges: Edge[], options: Option
     try {
         const run = startLiveFlow(plan.project(nodes), plan.edges, {
             ...options,
+            // 外側に表示されるノードに限って処理結果を反映する。
             updateProcessNode(id, data) {
                 if (!plan.owners.has(id)) options.updateProcessNode(id, data)
             },
+            // 内部ノードのエラーをキャンバス上のノードに対応付けて通知する。
             onError(message, ids) { options.onError(message, plan.toCanvas(ids)) },
         }, visible)
+        // 更新されたノードを内部処理へ展開してから実行セッションに渡す。
         return { update: (next) => run.update(plan.project(next)), stop: run.stop }
     } catch (cause) {
         const error = getLiveFlowError(cause)

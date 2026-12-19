@@ -1,3 +1,4 @@
+// ワークスペース情報の表示・編集
 import WorkspaceManager from './WorkspaceManager/WorkspaceManager'
 
 type WorkspaceInfoProps = {
@@ -7,10 +8,11 @@ type WorkspaceInfoProps = {
   onDescriptionChange: (value: string) => void
 }
 
+// ワークスペース名と説明の入力欄を管理UI内に表示する。
 export default function WorkspaceInfo({
   title, description, onTitleChange, onDescriptionChange,
 }: WorkspaceInfoProps) {
-  // タイトルと説明の更新には既存の WorkspacePage の状態を使う。
+  // タイトルと説明の更新は親から受け取った変更関数を使用する。
   return (
     <WorkspaceManager title={title}>
       <label className="sidebar-field">

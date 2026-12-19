@@ -1,3 +1,4 @@
+// モジュールに組み込む処理の選択および実行順序の編集
 import type { ReactNode } from 'react'
 import catalog from '@/shared/config/operations.json'
 import type { Part } from '../services/compose'
@@ -14,6 +15,7 @@ const operations = catalog.operations.filter((op) =>
     op.inputs.length === 1 && op.inputs[0].required && op.inputs[0].id === 'input' &&
     op.outputs.length === 1 && op.outputs[0].id === 'image')
 
+// 検索文字列に一致している標準画像処理の追加ボタンを表示する。
 export function OperationList({ search, onAdd }: { search: string; onAdd: (part: Part) => void }) {
     const visible = operations.filter((op) => op.label.toLowerCase().includes(search.trim().toLowerCase()))
     return <div className="mod-list">
@@ -26,7 +28,9 @@ export function OperationList({ search, onAdd }: { search: string; onAdd: (part:
     </div>
 }
 
+// モジュールに含める処理の選択・並び替え・削除と次画面への操作を表示する。
 export default function ModuleComposer({ parts, onChange, onNext, children }: Props) {
+    // 指定した処理を前後に移動し、手順の順序を更新する。
     function move(index: number, offset: number) {
         const next = [...parts]
         const [part] = next.splice(index, 1)

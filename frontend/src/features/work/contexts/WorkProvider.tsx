@@ -1,3 +1,4 @@
+// WorkController・文書管理・ノード操作のContextを提供する。
 import type { ReactNode } from 'react'
 import { WorkspaceDocumentContext } from '@/shared/contexts/WorkspaceDocumentContext'
 import type { LessonLoader, WorkspaceScope } from '@/shared/types/workspace.types'

@@ -1,3 +1,4 @@
+// 処理結果をpngでダウンロード
 import { useState } from 'react'
 import { GiSaveArrow } from "react-icons/gi";
 import { RiLoader2Fill } from "react-icons/ri";
@@ -8,6 +9,7 @@ type ImageDownloadButtonProps = {
   fileName: string
 }
 
+// PNG形式で画像を保存するボタンと保存状態・エラーを表示する。
 export default function ImageDownloadButton({
   imageSource,
   fileName,
@@ -97,7 +99,7 @@ export default function ImageDownloadButton({
           void handleDownload()
         }}
       >
-        {isSaving ? <RiLoader2Fill />  : <GiSaveArrow />}
+        {isSaving ? <RiLoader2Fill /> : <GiSaveArrow />}
       </button>
 
       {/* 保存エラー */}

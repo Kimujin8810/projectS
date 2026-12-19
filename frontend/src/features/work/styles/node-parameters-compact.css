@@ -1,3 +1,4 @@
+/* 画像処理パラメータのコンパクトな配置 */
 /* 設定欄の縦の余白を抑える */
 .workspace-layout .process-node .compact-node-parameters {
   gap: 6px;

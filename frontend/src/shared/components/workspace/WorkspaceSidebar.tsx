@@ -1,3 +1,4 @@
+// サイドバー表示の管理
 import type { ReactNode } from 'react'
 import { useDocument } from '@/shared/contexts/WorkspaceDocumentContext'
 import type { WorkspaceMode } from '@/shared/types/workspace.types'

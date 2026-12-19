@@ -1,3 +1,4 @@
+/* 画像保存ボタン・出力端子の配置・保存エラーのデザイン */
 /* ノード下部の操作領域 */
 .workspace-layout .process-node-footer {
   display: flex;
@@ -45,7 +46,7 @@
   border-color: #60a5fa;
 }
 
-/* 画像が存在しない場合 */
+/* 画像が存在しない場合や保存処理中の無効状態 */
 .image-download-button:disabled {
   background-color: #374151;
   color: #9ca3af;

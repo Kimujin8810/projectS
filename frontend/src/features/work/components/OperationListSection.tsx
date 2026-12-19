@@ -1,3 +1,4 @@
+// 画像処理一覧の管理
 import { useId, useState, type ReactNode } from 'react'
 import { BsPlus } from 'react-icons/bs'
 import { FaListUl } from 'react-icons/fa'
@@ -12,6 +13,7 @@ type OperationListSectionProps = {
   onAddProcessNode: (operation: OperationDefinition) => void
 }
 
+// 画像入力と画像処理の追加ボタンを表示し、検索と折りたたみを管理する。
 export default function OperationListSection({
   children,
   operations,

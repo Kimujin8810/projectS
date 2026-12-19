@@ -1,3 +1,4 @@
+// モジュールの定義
 // 教材・React Flow は、選択部分をこの共通形式に変換して渡す。
 export type SourceNode = {
     id: string
@@ -30,4 +31,5 @@ export type Definition = {
 }
 export type ModuleRef = { id: string; version: number }
 export type Snapshot = Definition & { title: string }
+// モジュールIDと版番号を組み合わせた識別キーを生成する。
 export const moduleKey = (ref: ModuleRef) => ref.id + '@' + ref.version

@@ -1,3 +1,4 @@
+// 画像入力に使用するサンプル画像の候補と読み込み関数を共有するContext
 import { createContext } from 'react'
 
 export type SampleImage = {

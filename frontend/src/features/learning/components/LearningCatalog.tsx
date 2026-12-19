@@ -1,3 +1,4 @@
+// 教材一覧等の表示
 import { FaSearch } from 'react-icons/fa'
 import { LessonModuleActions } from '@/features/modules'
 import type { OpenLesson } from '@/shared/types/workspace.types'
@@ -5,6 +6,7 @@ import { filterLessons } from '../services/lessonCatalog'
 import { useLearning } from '../contexts/LearningContext'
 import LessonCard from './LessonCard'
 
+// 選択カテゴリーと検索語で教材を絞り込み、カード一覧を表示する。
 export default function LearningCatalog({ onOpenLesson }: { onOpenLesson: OpenLesson }) {
   const { category, query, onQueryChange } = useLearning()
   const filtered = filterLessons(category, query)

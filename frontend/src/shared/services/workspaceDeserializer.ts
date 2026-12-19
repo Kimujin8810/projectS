@@ -1,3 +1,4 @@
+// 保存データを検証してワークスペースのノード・接続・配置を復元する。
 import type { Edge } from '@xyflow/react'
 import type { AppNode } from '@/shared/types/node.types'
 import type { OperationCatalog } from '@/shared/types/operation.types'
@@ -14,21 +15,25 @@ function check(value: unknown): asserts value {
   if (!value) throw new Error('読み込めないノード、端子、または配置情報があります。')
 }
 
+// 値が配列以外のオブジェクトであることを検証する。
 function record(value: unknown): Record<string, unknown> {
   check(value && typeof value === 'object' && !Array.isArray(value))
   return value as Record<string, unknown>
 }
 
+// 値が配列であることを検証する。
 function list(value: unknown): unknown[] {
   check(Array.isArray(value))
   return value
 }
 
+// 識別子が空でない文字列であることを検証する。
 function id(value: unknown) {
   check(typeof value === 'string' && value.length > 0)
   return value
 }
 
+// 座標のx・yが有限の数値であることを検証する。
 function point(value: unknown) {
   const { x, y } = record(value)
   check(typeof x === 'number' && Number.isFinite(x) && typeof y === 'number' && Number.isFinite(y))

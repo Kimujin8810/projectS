@@ -1,3 +1,4 @@
+// ワークスペースの保存先・取得・保存・切り替え・削除を統括する共通フック
 import { useEffect, useRef, useState } from 'react'
 import {
   CreateWorkspace, GetWorkspace, UpdateWorkspace, DeleteWorkspace,
@@ -9,6 +10,7 @@ import { workspaceUid } from '@/shared/services/workspaceIdentity'
 import { useWorkspaceBackup } from './useWorkspaceBackup'
 import type { Editor, Navigation, Target, Restored, LessonLoader, WorkspaceScope } from '@/shared/types/workspace.types'
 
+// 初期タイトル・空のノードと接続・初期表示位置を持つページを作る。
 const blank = (): Restored => ({
   title: '無題のワークスペース', description: '', nodes: [], edges: [], viewport: defaultViewport,
 })
@@ -29,6 +31,7 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
   // 教材は画面内で保持し、通常作業用の sessionStorage を変更しない。
   const backup = useWorkspaceBackup(editor, viewport, uid, target, ready, !isLesson)
 
+  // 取得したページを編集画面に反映し、保存先・表示位置・未保存状態を更新する。
   function activate(page: Restored, next: Target | null, edited: boolean, text: string) {
     if (!isLesson) setWorkspaceUrl(next?.id ?? null)
     editor.replace(page)
@@ -59,6 +62,7 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
   // 初回表示だけ復元する。StrictMode で破棄されたリクエストは画面に反映しない。
   useEffect(() => {
     let active = true
+    // 初回表示や再試行時に教材の初期状態、下書きまたは保存データを読み込む。
     async function start() {
       // 教材領域は通常作業の URL や下書きを復元しない。
       if (isLesson) {
@@ -172,7 +176,7 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
         // 変換に失敗した場合も、現在編集中の教材を保持する。
         const page = to.transform ? to.transform(original) : original
         if (saveFirst) await persist()
-        // モジュール化の例では教材ごとの説明のみを表示する
+        // 教材の変換後のページを反映する。以下の通知文を生成する処理は無効化され、現在は既存のmessageを渡す。
         // const message = to.transform
         //   ? ''
         //   : ''
@@ -227,6 +231,7 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
     })
   }
 
+  // 実行・未保存状態を確認して指定IDのワークスペースを削除する。
   function remove(id: string) {
     return run(async () => {
       if (editor.running || (target?.id === id && backup.dirty)) {
@@ -241,9 +246,12 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
   return {
     target, viewport, setViewport, ready, busy, message, version, running: editor.running,
     dirty: backup.dirty, warning: backup.warning, setMessage,
+    // 共通の通信制御を通して保存を行う。
     save: (copy = false) => run(async () => { await persist(copy) }),
     navigate, createNamed, changeVisibility, remove,
+    // エラー通知を消去し、初期取得を再試行する。
     retry: () => { setMessage(''); setRetry((value) => value + 1) },
+    // 空のワークスペースで編集を開始する。
     startBlank: () => activate(blank(), null, false, ''),
   }
 }

@@ -1,3 +1,4 @@
+// モジュールの保存定義を実行時の内部処理と設定値に展開する。
 import type { Definition } from '@/shared/types/module.types'
 
 // セッション中は同じ内部 ID を使う。最終段だけ外側の ID を残し、プレビューの宛先にする。

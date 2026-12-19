@@ -1,3 +1,4 @@
+// サンプル画像選択ダイアログの表示と画像の読み込み
 import { useContext, useEffect, useId, useRef, useState } from 'react'
 import { SampleImagesContext } from '@/shared/contexts/SampleImagesContext'
 import type { SampleImage } from '@/shared/contexts/SampleImagesContext'
@@ -9,6 +10,7 @@ type Props = {
     onInsert: (image: string) => void
 }
 
+// サンプル画像の選択ダイアログと挿入処理の状態を管理する。
 export default function SampleImagePicker({ disabled, hasImage, onInsert }: Props) {
     const images = useContext(SampleImagesContext)
     const dialog = useRef<HTMLDialogElement>(null)
@@ -27,6 +29,7 @@ export default function SampleImagePicker({ disabled, hasImage, onInsert }: Prop
 
     if (!images.length) return null
 
+    // 選択状態とエラーを初期化して画像選択ダイアログを開く。
     function showPicker() {
         setSelected(undefined)
         setLoading(false)
@@ -35,6 +38,7 @@ export default function SampleImagePicker({ disabled, hasImage, onInsert }: Prop
         dialog.current?.showModal()
     }
 
+    // 選択したサンプル画像を読み込み、古い結果を破棄して入力ノードへ渡す。
     async function insertImage() {
         if (!selected || loading || disabled) return
         const token = ++request.current

@@ -1,3 +1,4 @@
+// 自作モジュールへの登録
 import type { Edge } from '@xyflow/react'
 import type { AppNode } from '@/shared/types/node.types'
 import type { ModuleSource } from '@/shared/types/module.types'

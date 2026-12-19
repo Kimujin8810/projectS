@@ -1,3 +1,4 @@
+/* ライト・ダークの共通配色とテーマ選択欄のデザイン */
 /* テーマ選択欄 */
 .workspace-sidebar .theme-select {
   width: 100%;
@@ -28,7 +29,7 @@ html[data-theme="dark"] {
   color: #e5e7eb;
 }
 
-/* ホワイトテーマの背景 */
+/* ライトテーマの背景 */
 html[data-theme="light"],
 html[data-theme="light"] body,
 html[data-theme="light"] #root {
@@ -37,7 +38,7 @@ html[data-theme="light"] #root {
   color: #1f2937;
 }
 
-/* ホワイトテーマの共通配色 */
+/* ライトテーマの共通配色 */
 html[data-theme="light"] .workspace-layout {
   --workspace-background: #f3f4f6;
   --sidebar-background: #ffffff;

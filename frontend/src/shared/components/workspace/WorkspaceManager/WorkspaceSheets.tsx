@@ -1,3 +1,4 @@
+// 下部のワークスペース切り替えシートと横スクロールを表示する。
 import { useLayoutEffect, useRef } from 'react'
 
 export type Sheet = { id: string; title: string }
@@ -18,7 +19,9 @@ export default function WorkspaceSheets(props: Props) {
   const { sheets, active, select, dirty, running } = props
   const rail = useRef<HTMLDivElement>(null)
   const selected = useRef<HTMLButtonElement>(null)
+  // 下部シートのスクロール領域を指定量だけ横へ移動する。
   const move = (by: number) => rail.current?.scrollBy({ left: by, behavior: 'smooth' })
+  // 選択中のシートが横スクロール領域内で見えるようにする。
   useLayoutEffect(() => {
     selected.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [active, sheets.length])

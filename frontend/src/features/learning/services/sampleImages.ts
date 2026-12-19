@@ -1,3 +1,4 @@
+// 教材画像を利用した作業画面用サンプル画像候補の設定
 import type { SampleImage } from '@/shared/contexts/SampleImagesContext'
 import { getLessonImageUrl, loadLessonImage } from './lessonAssets'
 
@@ -14,5 +15,6 @@ const catalog = [
 export const sampleImages: SampleImage[] = catalog.flatMap(({ file, name, hint }) => {
     const url = getLessonImageUrl(file)
     if (!url) return []
+    // 利用可能な画像を候補に追加し、選択された画像の読み込み関数を設定する。
     return [{ id: file, name, hint, url, load: () => loadLessonImage(file) }]
 })

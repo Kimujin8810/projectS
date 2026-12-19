@@ -1,3 +1,4 @@
+/* 画像ノードの共通寸法とパラメータ折りたたみのレイアウト */
 /* ノードの共通サイズ */
 .workspace-layout .image-node {
   --node-width: 260px;

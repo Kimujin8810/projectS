@@ -1,3 +1,4 @@
+// 教材を再利用するための処理
 import catalog from '@/features/learning/config/lessons.json'
 import type { LessonCatalog } from '@/features/learning/types/lesson.types'
 import type { Restored } from '@/shared/types/workspace.types'

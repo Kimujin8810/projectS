@@ -1,3 +1,4 @@
+// 画像処理セッションAPIのリクエスト／レスポンス型定義
 // POST api/v1/sessions
 // Request JSON
 export type CreateSessionRequestType = {
@@ -30,7 +31,7 @@ export type CreateSessionResponseType = {
     sessionId: string
 }
 
-// POST api/v1/sessions/{sessionId}/render
+// POST /api/v1/sessions/{sessionId}/renders
 // Request JSON
 export type CreateRenderRequestType = {
     seq: number,

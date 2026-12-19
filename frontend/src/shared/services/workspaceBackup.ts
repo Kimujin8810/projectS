@@ -1,15 +1,19 @@
+// 同一タブのワークスペース下書きと入力画像をsessionStorageへ保存・復元する。
 import type { Backup, Restored } from '@/shared/types/workspace.types'
 import { restoreWorkspace } from './workspaceDeserializer'
 
 // 同じタブ・同じ利用者・同じ保存先に限定する。処理結果やトークンは書き込まない。
 const prefix = 'projects:workspace:v1:'
+// 利用者UIDから下書きの保存キーを生成する。
 const key = (uid: string) => prefix + encodeURIComponent(uid)
 
+// 指定利用者の下書きと保存した入力画像を削除する。
 export function clearBackup(uid: string) {
   sessionStorage.removeItem(key(uid))
   sessionStorage.removeItem(key(uid) + ':images')
 }
 
+// 画像入力ノードからIDと入力画像の組を抽出する。
 export function inputFiles(nodes: Restored['nodes']) {
   return nodes.flatMap((n) => n.type === 'imageInput' && n.data.imageBase64
     ? [[n.id, n.data.imageBase64] as const] : [])
@@ -42,6 +46,7 @@ export function writeBackup(uid: string, data: Backup, images: string) {
   }
 }
 
+// 指定保存先と一致する下書きを読み込み、ノードと入力画像を復元する。
 export function readBackup(uid: string, id: string | null) {
   const raw = sessionStorage.getItem(key(uid))
   if (!raw) return null

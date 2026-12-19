@@ -1,3 +1,4 @@
+// モジュールAPIの操作を共通のリポジトリとして提供する。
 import {
     CreateModule, GetModule, ListModules, UpdateModule, DeleteModule,
 } from '@/api/v1/modules/client'

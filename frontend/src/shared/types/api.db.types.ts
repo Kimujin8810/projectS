@@ -1,3 +1,4 @@
+// ワークスペース・モジュールAPIのリクエスト／レスポンス型定義
 // Workspaces / Modules 共通
 type VisibilityType = 'private' | 'public'
 

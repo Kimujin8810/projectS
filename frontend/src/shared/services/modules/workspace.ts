@@ -1,3 +1,4 @@
+// モジュールの保存・復元
 import type { Edge } from '@xyflow/react'
 import type { AppNode } from '@/shared/types/node.types'
 import type { OperationDefinition } from '@/shared/types/operation.types'
@@ -12,17 +13,20 @@ export type ModuleOperation = OperationDefinition & {
     snapshot: Snapshot
 }
 
+// 画像処理ノードが自作モジュールであれば、その定義を取得する。
 export function moduleOf(node: AppNode): ModuleOperation | undefined {
     if (node.type !== 'imageProcess') return
     return asModule(node.data.operation)
 }
 
+// 画像処理定義が自作モジュールか判定し、必要な参照情報を検証する。
 export function asModule(op: OperationDefinition): ModuleOperation | undefined {
     if (op.type !== 'customModule') return
     check('moduleRef' in op && 'snapshot' in op, 'モジュール定義がありません。')
     return op as ModuleOperation
 }
 
+// React Flowのノードと接続線をモジュール登録用の共通形式に変換する。
 export function fromFlow(nodes: AppNode[], edges: Edge[]): ModuleSource {
     return {
         nodes: nodes.map((node) => node.type === 'imageInput'
@@ -33,6 +37,7 @@ export function fromFlow(nodes: AppNode[], edges: Edge[]): ModuleSource {
     }
 }
 
+// モジュール参照のIDと版番号を検証する。
 function readRef(value: unknown): ModuleRef {
     const { id, version } = record(value)
     check(typeof id === 'string' && id.length > 0 && !id.includes('/') &&
@@ -68,6 +73,7 @@ export function embeddedModules(nodes: AppNode[]) {
     return entries.size ? { embeddedModules: Object.fromEntries(entries) } : {}
 }
 
+// ワークスペースに埋め込まれた定義から自作モジュールを復元する。
 export function restoreModule(item: Record<string, unknown>, embedded: unknown) {
     const ref = readRef(item.moduleRef)
     const map = record(embedded)

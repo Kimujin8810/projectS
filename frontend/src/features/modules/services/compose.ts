@@ -1,3 +1,4 @@
+// モジュールの構成手順と公開・固定パラメータの保持および組み立て
 import type { Definition, ModuleSource, SourceNode } from '@/shared/types/module.types'
 import { operation } from '@/shared/services/modules/definition'
 import { expandModule } from '@/shared/services/modules/expand'
@@ -43,6 +44,7 @@ export function rememberChecks(parts: Part[], definition: Definition, targets: s
     })
 }
 
+// 各手順で保持した非公開設定から、現在の公開パラメータの対象を復元する。
 export function checkedTargets(parts: Part[], definition: Definition): string[] {
     const unchecked = new Set<string>()
     let index = 0

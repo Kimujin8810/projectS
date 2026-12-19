@@ -1,3 +1,4 @@
+/* 作業画面のライトテーマ用配色 */
 /* ノード追加ボタン */
 html[data-theme="light"] .sidebar-node-button:hover:not(:disabled) {
   background-color: #dbeafe;
@@ -143,7 +144,7 @@ html[data-theme="light"] .image-download-control .image-download-error {
   color: #991b1b;
 }
 
-/* React Flowのホワイトテーマ */
+/* React Flowのライトテーマ */
 html[data-theme="light"] .workspace-layout .react-flow {
   color-scheme: light;
 
