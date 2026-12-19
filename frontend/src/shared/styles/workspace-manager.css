@@ -119,6 +119,13 @@ html[data-theme="light"] .ws-hub :is(.ws-danger, [role="alert"]) {
   background: none;
 }
 
+.myws-divider {
+  width: 1px;
+  height: 18px;
+  background-color: var(--border-color);
+  flex-shrink: 0;
+}
+
 .ws-picker button {
   height: 39px;
 }

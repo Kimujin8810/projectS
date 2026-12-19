@@ -128,6 +128,7 @@ export default function WorkspaceManager({ title, children }: { title: string; c
           aria-label="ワークスペース一覧">
           <div className="myws-heading">
             <button type="button" aria-pressed={mine} onClick={() => setMine(true)}>マイワークスペース</button>
+            <span className="myws-divider" aria-hidden="true" />
             <button type="button" aria-pressed={!mine} onClick={() => setMine(false)}>公開一覧</button>
             <small>更新順</small>
           </div>

@@ -2,14 +2,14 @@
   min-height: 0;
 }
 
-/* 一覧以外のセクションは、内容に必要な高さを保つ */
-.workspace-sidebar> :not(.operation-list-section) {
+/* 一覧以外のセクションは高さを維持する */
+.workspace-sidebar > :not(.operation-list-section) {
   flex-shrink: 0;
 }
 
-/* 一覧が長いときは、このセクションを残りの高さに収める */
-.workspace-sidebar>.operation-list-section {
-  flex: 0 1 auto;
+/* 画像処理欄を残りの高さに収める */
+.workspace-sidebar > .operation-list-section {
+  flex: 1 1 auto;
   min-height: 0;
 }
 
@@ -23,18 +23,19 @@
   transform: translateY(1px);
 }
 
-.operation-list-section>.sidebar-section-content:not([hidden]) {
+.operation-list-section > .sidebar-section-content:not([hidden]) {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.operation-list-section>h2,
+/* 見出しと検索窓の高さを維持する */
+.operation-list-section > h2,
 .operation-list-section .sidebar-search {
   flex-shrink: 0;
 }
 
-/* スクロールするのは処理ボタンを囲む領域 */
+/* 画像入力と画像処理ボタンのスクロール領域 */
 .operation-list-scroll {
   display: flex;
   flex-direction: column;
@@ -44,7 +45,8 @@
   overscroll-behavior-y: contain;
 }
 
-.operation-list-scroll>.sidebar-node-button {
+/* スクロール領域内のすべての要素が縮まないようにする */
+.operation-list-scroll > * {
   flex-shrink: 0;
 }
 
