@@ -1,3 +1,4 @@
+// 画像入力・画像処理一覧・自作モジュールを作業画面のサイドバーに配置する。
 import { ModulePanel, moduleOperation } from '@/features/modules'
 import operationsJson from '@/shared/config/operations.json'
 import type { OperationCatalog } from '@/shared/types/operation.types'
@@ -10,6 +11,7 @@ const { operations } = operationsJson as OperationCatalog
 
 type Props = { showModules?: boolean }
 
+// 画像入力・画像処理一覧と必要に応じて自作モジュール機能を表示する
 export default function WorkSidebar({ showModules = true }: Props) {
   const { displayNodes, edges, isRunning, isStopping, addImageNode, addProcessNode } = useWork()
   return (

@@ -1,9 +1,11 @@
+// 教材カードの設定
 import { FaArrowRight, FaChevronRight } from 'react-icons/fa'
 import { getLessonImageUrl } from '../services/lessonAssets'
 import { categoryLabels, getLessonCategory, getLessonFlow } from '../services/lessonCatalog'
 import { lessonUrl } from '@/shared/services/workspaceUrl'
 import type { LessonDefinition } from '../types/lesson.types'
 
+// 教材の入力・出力画像のプレビューを表示する
 function Preview({ label, fileName }: { label: string; fileName?: string }) {
   const src = getLessonImageUrl(fileName)
   return (
@@ -18,6 +20,7 @@ function Preview({ label, fileName }: { label: string; fileName?: string }) {
 
 type Props = { lesson: LessonDefinition; onOpen: (id: string) => void }
 
+// 教材の画像・処理手順・難易度を表示し選択時に教材を開く
 export default function LessonCard({ lesson, onOpen }: Props) {
   const category = getLessonCategory(lesson)
   return (
@@ -45,4 +48,3 @@ export default function LessonCard({ lesson, onOpen }: Props) {
     </a>
   )
 }
-

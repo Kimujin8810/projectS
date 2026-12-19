@@ -31,7 +31,7 @@ export type ImageProcessNodeData = {
   label: string
   processName: string
   imageBase64: string
-  // JSONから取得した画像処理定義
+  // 標準処理・自作モジュールの画像処理定義
   operation: OperationDefinition
   // ユーザーが設定したパラメータ
   paramValues: Record<string, string>

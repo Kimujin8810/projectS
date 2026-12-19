@@ -1,3 +1,4 @@
+// モジュール一覧の管理
 import { useId, useRef } from 'react'
 import type { ListModulesResponseType } from '@/shared/types/api.db.types'
 
@@ -17,6 +18,7 @@ function Actions({ row, onManage }: { row: Row; onManage: NonNullable<Props['onM
     const id = useId()
     const menu = useRef<HTMLDivElement>(null)
 
+    // 操作メニューを閉じて選択されたモジュール操作を実行する
     function act(action: ModuleAction) {
         menu.current?.hidePopover()
         onManage(row, action)
@@ -44,6 +46,7 @@ function Actions({ row, onManage }: { row: Row; onManage: NonNullable<Props['onM
     </>
 }
 
+// モジュールの一覧と追加・管理操作を表示する
 export default function ModuleRows({ rows, onAdd, onDetail, onManage }: Props) {
     return <div className="mod-list" onScroll={(e) => {
         e.currentTarget.querySelector<HTMLElement>(':popover-open')?.hidePopover()

@@ -1,8 +1,11 @@
+// アカウント情報とログアウト機能の表示
 import { useState } from 'react'
 import { auth, googleAuth, logout } from '@/lib/firebase/auth'
 
+// ログイン中のアカウント情報とログアウトボタンを表示する
 function AccountSection() {
   const [message, setMessage] = useState('')
+  // 未保存データに関する確認を行いログアウトと失敗時の通知を処理する
   const handleLogout = async () => {
     if (!window.confirm('未保存の変更と入力画像は失われます。ログアウトしますか？')) return
     try {

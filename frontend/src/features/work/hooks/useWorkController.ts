@@ -1,3 +1,4 @@
+// ワークスペースの編集状態・ノード操作・画像処理の開始と停止を統括する。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { addEdge, NodeChangeset, useEdgesState, useNodesState } from '@xyflow/react'
 import type { Connection, Edge, OnEdgesChange, OnNodesChange } from '@xyflow/react'
@@ -8,7 +9,7 @@ import type { AppNode, ImageInputNodeType, ImageProcessNodeData, ImageProcessNod
 import type { OperationDefinition } from '@/shared/types/operation.types'
 import type { LessonLoader, WorkspaceScope } from '@/shared/types/workspace.types'
 
-// 作業データと処理セッションは画面切替に関係なく保持する。
+// Providerがマウントされている間、領域ごとに作業データと処理セッションを保持する。
 export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScope = 'work') {
   const [workspaceTitle, setWorkspaceTitle] = useState('無題のワークスペース')
   const [workspaceDescription, setWorkspaceDescription] = useState('')
@@ -32,6 +33,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     nodes,
     edges,
     running: isRunning || isStopping,
+    // 読み込んだワークスペースの内容で編集状態を置き換え以前のエラー表示を消す
     replace: (next) => {
       setWorkspaceTitle(next.title)
       setWorkspaceDescription(next.description)
@@ -43,6 +45,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     },
   }, loadLesson, scope)
 
+  // 失敗した画像入力ノードに赤枠を付けた表示用ノード一覧を生成する
   const displayNodes = useMemo(() => {
     if (failedNodeIds.size === 0) return nodes
 
@@ -56,10 +59,12 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     })
   }, [nodes, failedNodeIds])
 
+  // ノードの更新を実行中のセッションに渡しパラメータ変更を反映する
   useEffect(() => {
     liveRunRef.current?.update(nodes)
   }, [nodes])
 
+  // Providerの破棄時に残っている処理セッションを停止する
   useEffect(() => {
     return () => {
       const run = liveRunRef.current
@@ -69,6 +74,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     }
   }, [])
 
+  // 実行中でない場合に空の画像入力ノードを追加する
   const addImageNode = () => {
     if (runningRef.current) return
 
@@ -85,6 +91,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     })
   }
 
+  // 処理定義の初期値を使って画像処理ノードを追加する
   const addProcessNode = (operation: OperationDefinition) => {
     if (runningRef.current) return
 
@@ -113,6 +120,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     })
   }
 
+  // 指定IDのノードとそのノードにつながる接続線を削除する
   const deleteNodesByIds = useCallback(
     (ids: string[]) => {
       if (runningRef.current || ids.length === 0) return
@@ -126,12 +134,15 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [setNodes, setEdges]
   )
 
+  // 指定IDのノードを1つ削除する
   const deleteNode = useCallback((id: string) => deleteNodesByIds([id]), [deleteNodesByIds])
 
+  // 選択中のすべてのノードを削除する
   const deleteSelectedNodes = () => {
     deleteNodesByIds(nodes.filter((node) => node.selected).map((node) => node.id))
   }
 
+  // 実行中でない場合に指定された接続線を追加する
   const onConnect = useCallback(
     (connection: Connection) => {
       if (runningRef.current) return
@@ -140,6 +151,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [setEdges]
   )
 
+  // ノードの変更を反映し実行中はサイズ変更だけを許可する
   const handleNodesChange: OnNodesChange<AppNode> = useCallback(
     (changes) => {
       // 実行中は、プレビュー更新によるサイズ変更だけを反映する。
@@ -150,6 +162,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [onNodesChange]
   )
 
+  // 実行中でない場合に接続線の変更を反映する
   const handleEdgesChange: OnEdgesChange<Edge> = useCallback(
     (changes) => {
       if (runningRef.current) return
@@ -158,8 +171,10 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [onEdgesChange]
   )
 
+  // 実行中のReact Flowによる削除操作を禁止する
   const onBeforeDelete = useCallback(async () => !runningRef.current, [])
 
+  // 実行中でない場合に指定の画像入力ノードの画像を更新する
   const setInputImage = useCallback(
     (id: string, imageBase64: string) => {
       if (runningRef.current) return
@@ -172,6 +187,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [setNodes]
   )
 
+  // 指定した画像処理ノードの処理結果や状態などを部分更新する
   const updateProcessNode = useCallback(
     (id: string, data: Partial<ImageProcessNodeData>) => {
       setNodes((previous) => previous.map((node) => {
@@ -182,6 +198,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [setNodes]
   )
 
+  // 実行中を含め指定したノードのパラメータを1項目変更する
   const setParameterValue = useCallback(
     (id: string, key: string, value: string) => {
       setNodes((previous) => previous.map((node) => {
@@ -199,6 +216,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     [setNodes]
   )
 
+  // 処理セッションの停止と待機中・実行中ノードの状態の復元を行う
   const stopLiveFlow = async () => {
     const run = liveRunRef.current
     if (!run) return
@@ -231,6 +249,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     }
   }
 
+  // エラーメッセージと失敗したノードIDを記録し処理ノードをエラー状態にする
   const showRunError = (message: string, nodeIds: readonly string[]) => {
     const affected = new Set(nodeIds)
     setRunError(message)
@@ -248,6 +267,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     }))
   }
 
+  // 画像処理の実行・停止を切り替え実行時にエラー表示を初期化する
   const handleExecute = () => {
     if (stoppingRef.current) return
 
@@ -270,6 +290,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
       liveRunRef.current = startModuleFlow(nodes, edges, {
         updateProcessNode,
         onStatus: setRenderDetail,
+        // 実行中のエラーを表示してセッションを停止する
         onError: (message, nodeIds) => {
           showRunError(message, nodeIds)
           void stopLiveFlow()

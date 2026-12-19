@@ -1,3 +1,4 @@
+// ワークスペース関連のUIを統括
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FaSave } from "react-icons/fa";
@@ -16,6 +17,7 @@ import '@/shared/styles/workspace-manager.css'
 
 type Menu = { row: WorkspaceRow; left: number; top: number }
 
+// 保存・一覧・切り替え・新規作成・下部シートなどの管理UIを統括する
 export default function WorkspaceManager({ title, children }: { title: string; children: ReactNode }) {
   const doc = useDocument()
   const [editing, setEditing] = useState(false)
@@ -34,6 +36,7 @@ export default function WorkspaceManager({ title, children }: { title: string; c
 
   // 左側は更新順、シートは初回の並びを保つ。保存による更新日時の変更でシートを移動させない。
   const [order, setOrder] = useState<string[]>([])
+  // 取得したワークスペースIDをシートの順序に追加し既存の順序を保つ
   useEffect(() => {
     setOrder((old) => [...new Set([...old, ...personal.items.map((r) => r.id), ...(active ? [active] : [])])])
   }, [personal.items, active])
@@ -44,14 +47,17 @@ export default function WorkspaceManager({ title, children }: { title: string; c
   const rows = list.items.map((row) =>
     mine && row.id === active && doc.target ? { ...row, ...doc.target, title: label } : row)
 
-  // パネルはサイドバーの幅を超えて表示し、スクロールするのは一覧の内側だけ。
+  // ワークスペース一覧と行の操作メニューを閉じる。
   const hide = () => { setExpanded(false); setMenu(null) }
+  // 一覧パネルが開いている間だけ外側クリックとEscapeキーの監視を行う
   useEffect(() => {
     if (!expanded) return
+    // 一覧や行の操作メニューの外側をクリックした場合に閉じる
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) hide()
       else if (!(e.target as Element).closest('.myws-actions,.myws-more')) setMenu(null)
     }
+    // Escapeキーで操作メニューまたは一覧を閉じる
     const escape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       if (menu) setMenu(null)
@@ -67,6 +73,7 @@ export default function WorkspaceManager({ title, children }: { title: string; c
     }
   }, [expanded, menu])
 
+  // ワークスペースの選択パネルを開閉し表示位置と初期状態を設定する
   const toggle = () => {
     if (expanded) return hide()
     setTop(Math.min((selector.current?.getBoundingClientRect().bottom ?? 92) + 5, 102))
@@ -74,11 +81,13 @@ export default function WorkspaceManager({ title, children }: { title: string; c
     setEditing(false)
     setExpanded(true)
   }
+  // 編集中の操作を閉じ確認ダイアログの内容を設定する
   function ask(q: Question) {
     hide()
     setEditing(false)
     setQuestion(q)
   }
+  // 新規作成用の確認ダイアログを開く
   const create = () => ask({ type: 'create' })
 
   // 両方の入り口から同じ移動処理に通す。選択中の ID を各コンポーネントには保持しない。
@@ -89,6 +98,7 @@ export default function WorkspaceManager({ title, children }: { title: string; c
     if (doc.dirty) ask({ type: 'switch', to })
     else void doc.navigate(to, false)
   }
+  // 選択行の操作メニューを開閉し表示位置を計算する
   function actions(row: WorkspaceRow, el: HTMLElement) {
     const rect = el.getBoundingClientRect()
     setMenu(menu?.row.id === row.id ? null : {
@@ -107,7 +117,7 @@ export default function WorkspaceManager({ title, children }: { title: string; c
       <div className="ws-picker">
         <button ref={selector} type="button" aria-expanded={expanded} onClick={toggle}
           title={label}><span>{label}</span><b aria-hidden="true">⌄</b></button>
-        <button type="button" aria-expanded={editing} onClick={() => { hide(); setEditing(!editing) }}>
+        <button type="button" title="ワークスペースの編集" aria-expanded={editing} onClick={() => { hide(); setEditing(!editing) }}>
           <FaPencil size={16}/>
         </button>
       </div>

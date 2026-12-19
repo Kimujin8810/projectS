@@ -1,3 +1,4 @@
+// 自作モジュール機能のコンポーネント・変換処理・型の公開窓口
 export { default as ModulePanel } from './components/ModulePanel'
 export { default as LessonModuleActions } from './components/LessonModuleActions'
 export { fromSteps, fromStoredLesson, fromWorkflow } from './services/lesson'

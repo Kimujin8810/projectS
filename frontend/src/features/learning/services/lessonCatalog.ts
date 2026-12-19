@@ -1,3 +1,4 @@
+// 教材のカテゴリー分類等
 import { lessons } from '@/features/learning/services/lessonLoader'
 import operationsJson from '@/shared/config/operations.json'
 import type { OperationCatalog } from '@/shared/types/operation.types'
@@ -14,10 +15,12 @@ export const lessonCategories: { id: LessonCategoryFilter; label: string }[] = [
 
 export const categoryLabels: Record<LessonCategory, string> = { intro: '入門', basic: '基礎', applied: '応用' }
 
+// 教材のカテゴリーを判定し入門・応用以外は基礎として扱う
 export function getLessonCategory(lesson: LessonDefinition): LessonCategory {
   return lesson.category === 'intro' || lesson.category === 'applied' ? lesson.category : 'basic'
 }
 
+// 教材のフローに含まれる画像処理名を表示用の文字列にする
 export function getLessonFlow(lesson: LessonDefinition): string {
   const nodes = lesson.graph.nodes
   if (!Array.isArray(nodes)) return ''
@@ -25,6 +28,7 @@ export function getLessonFlow(lesson: LessonDefinition): string {
     ? [labels.get(node.type) ?? node.type] : []).join(' → ')
 }
 
+// カテゴリーと検索語に一致する教材を抽出する
 export function filterLessons(category: LessonCategoryFilter, query: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   return lessons.filter((lesson) => {

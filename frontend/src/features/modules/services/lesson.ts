@@ -1,3 +1,4 @@
+// 教材やワークフローをモジュール登録用の形式へ変換
 import type { CreateWorkspaceRequestType } from '@/shared/types/api.db.types'
 import { restoreWorkspace } from '@/shared/services/workspaceDeserializer'
 import { fromFlow } from '@/shared/services/modules/workspace'

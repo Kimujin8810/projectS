@@ -1,3 +1,4 @@
+// 新規作成・切り替え時の確認ダイアログを表示する
 import { useEffect, useRef, useState } from 'react'
 import { useDocument } from '@/shared/contexts/WorkspaceDocumentContext'
 import type { WorkspaceRow } from '@/shared/hooks/workspace/useWorkspaceList'
@@ -13,12 +14,14 @@ export default function WorkspaceDialog({ question: q, close }: { question: Ques
   const ref = useRef<HTMLDialogElement>(null)
   const doc = useDocument()
   const [name, setName] = useState('')
+  // 確認ダイアログを開き画面の破棄時に閉じる
   useEffect(() => {
     const el = ref.current!
     el.showModal()
     return () => el.close()
   }, [])
 
+  // 選択された保存・破棄の条件で新規作成または移動を行う
   const answer = (save = false) => {
     if (q.type === 'create' && !name.trim()) return
     close()

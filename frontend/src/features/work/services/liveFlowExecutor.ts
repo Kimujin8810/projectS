@@ -1,3 +1,4 @@
+// セッションAPIを用いたリアルタイム画像処理の実行・更新・停止を管理
 import type { Edge } from '@xyflow/react'
 import {
   CreateRender,
@@ -25,6 +26,7 @@ export type LiveFlowRun = {
 class LiveFlowNodeError extends Error {
   readonly nodeIds: readonly string[]
 
+  // エラーメッセージと対象ノードIDを保持するエラーを生成する
   constructor(message: string, nodeIds: readonly string[]) {
     super(message)
     this.name = 'LiveFlowNodeError'
@@ -32,11 +34,13 @@ class LiveFlowNodeError extends Error {
   }
 }
 
+// オブジェクトとして扱える値をレコード型に変換しそれ以外はundefinedを返す
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   return value as Record<string, unknown>
 }
 
+// 実行時エラーからメッセージと対象ノードIDを取り出す
 export function getLiveFlowError(cause: unknown): {
   message: string
   nodeIds: readonly string[]
@@ -63,6 +67,7 @@ export function getLiveFlowError(cause: unknown): {
   }
 }
 
+// ノードのパラメータを検証しAPI送信用の数値に変換する
 function readParams(node: ImageProcessNodeType): Record<string, number> {
   const params: Record<string, number> = {}
 
@@ -90,6 +95,7 @@ function readParams(node: ImageProcessNodeType): Record<string, number> {
   return params
 }
 
+// ノード・接続・入力画像を検証してセッション実行計画を生成する
 function createPlan(nodes: AppNode[], edges: Edge[]) {
   const nodeById = new Map(nodes.map((node) => [node.id, node]))
   const processNodes = nodes.filter(
@@ -217,6 +223,7 @@ function createPlan(nodes: AppNode[], edges: Edge[]) {
   }
 }
 
+// 入力画像のData URLをデコードしてアップロード用のFileを作る
 async function createUploadFile(dataUrl: string): Promise<File> {
   const match = /^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl)
   if (!match) throw new Error('入力画像を読み込めませんでした')
@@ -240,9 +247,11 @@ async function createUploadFile(dataUrl: string): Promise<File> {
   return new File([bytes], format.name, { type: format.type })
 }
 
+// 取得したプレビュー画像を表示用のData URLに変換する
 function readPreview(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
+    // 空でないプレビュー画像が文字列へ変換されたことを確認して返す
     reader.onload = () => {
       if (typeof reader.result === 'string' && blob.size > 0) {
         resolve(reader.result)
@@ -250,11 +259,13 @@ function readPreview(blob: Blob): Promise<string> {
         reject(new Error('プレビュー画像を読み込めませんでした'))
       }
     }
+    // プレビュー画像の読み込み失敗をエラーとして通知する
     reader.onerror = () => reject(reader.error ?? new Error('プレビュー画像を読み込めませんでした'))
     reader.readAsDataURL(blob)
   })
 }
 
+// 画像処理セッションを開始しパラメータ更新と停止の操作を返す
 export function startLiveFlow(
   nodes: AppNode[],
   edges: Edge[],
@@ -277,6 +288,7 @@ export function startLiveFlow(
   }
   onStatus('セッションを作成しています…')
 
+  // 最短レンダー間隔と処理中の状態を考慮して次のレンダーを予約する
   function schedule() {
     if (stopped || work || !sessionId || pending === undefined || timer !== undefined) return
 
@@ -300,6 +312,7 @@ export function startLiveFlow(
     }, Math.ceil(delay))
   }
 
+  // 非同期処理を実行し完了後の再予約とエラー通知を管理する
   function runWork(task: () => Promise<void>) {
     const current = task()
     work = current
@@ -319,6 +332,7 @@ export function startLiveFlow(
     )
   }
 
+  // プレビューレンダーを実行して結果画像を取得し各ノードを更新する
   async function render(id: string, params: ParamsByNode) {
     for (const nodeId of plan.nodeIds) {
       updateProcessNode(nodeId, { status: 'running', error: '' })
@@ -382,6 +396,7 @@ export function startLiveFlow(
   })
 
   return {
+    // 最新のパラメータを検証し変更があれば次のレンダーを予約する
     update(currentNodes) {
       if (stopped) return
 
@@ -412,6 +427,7 @@ export function startLiveFlow(
       pending = params
       schedule()
     },
+    // 新しいレンダーを止め処理中の通信完了を待ってセッションを削除する
     stop() {
       if (closing) return closing
 

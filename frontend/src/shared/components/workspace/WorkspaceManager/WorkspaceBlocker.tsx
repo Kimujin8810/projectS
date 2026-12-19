@@ -1,3 +1,4 @@
+// ワークスペースの初期取得・通信中に編集を制限する表示
 import type { useWorkspaceDocument } from '@/shared/hooks/workspace/useWorkspaceDocument'
 
 // 通信中の編集を防ぐ。初回取得に失敗した場合は再試行と明示的な新規作成を用意する。

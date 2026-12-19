@@ -1,3 +1,4 @@
+// 教材のデータ型
 import type { CreateWorkspaceRequestType } from '@/shared/types/api.db.types'
 
 export type LessonCategory = 'intro' | 'basic' | 'applied'

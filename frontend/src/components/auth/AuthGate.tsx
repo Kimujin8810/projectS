@@ -1,3 +1,4 @@
+// Firebaseの認証状態に応じてログイン画面またはアプリを表示する
 import { Fragment, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { onAuthStateChanged, type User } from 'firebase/auth'
@@ -5,11 +6,13 @@ import { auth, authReady, googleAuth, loginWithGoogle, loginWithTestGoogleUser }
 import { useEmulator } from '@/lib/firebase/init'
 import '@/features/work/styles/auth.css'
 
+// 認証状態を監視し初期化・ログイン中・認証完了時の画面を切り替える
 export default function AuthGate({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<{ emulator: User | null | undefined; google: User | null | undefined }>({ emulator: undefined, google: undefined })
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
+  // 認証の初期化完了後に状態監視を開始し画面破棄時に監視を解除する
   useEffect(() => {
     let active = true
     let unsubscribe: (() => void)[] = []
@@ -28,6 +31,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // 指定されたログイン処理を実行し処理中の状態とエラーを管理する
   const handleLogin = async (login: () => Promise<unknown>) => {
     setBusy(true)
     setMessage('')

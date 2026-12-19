@@ -1,4 +1,4 @@
-// 実行状態の更新
+// 画像処理の実行状態と各ノードの操作関数を共有するContext
 import {
     createContext,
     useContext,
@@ -29,6 +29,7 @@ type WorkspaceContextType = {
 export const WorkspaceContext =
     createContext<WorkspaceContextType | null>(null)
 
+// ノード操作用のContextを取得しProvider未設定時にはエラーにする
 export function useWorkspace() {
     const context = useContext(WorkspaceContext)
     if (!context) {

@@ -1,3 +1,4 @@
+// ワークスペースの編集データ・保存先・画面モード・教材操作の共通型定義
 import type { Edge, Viewport } from '@xyflow/react'
 import type { AppNode } from '@/shared/types/node.types'
 import type { CreateWorkspaceRequestType, GetWorkspaceResponseType } from '@/shared/types/api.db.types'

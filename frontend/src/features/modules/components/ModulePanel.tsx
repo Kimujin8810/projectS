@@ -1,3 +1,4 @@
+// モジュールパネル
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { GetModuleResponseType, ListModulesResponseType } from '@/shared/types/api.db.types'
@@ -27,6 +28,7 @@ type Scope = 'mine' | 'public'
 type Detail = GetModuleResponseType & Definition
 type Draft = { definition: Definition; targets: string[]; previous?: GetModuleResponseType }
 
+// モジュールの内部処理名を実行順に表示する
 function Steps({ definition }: { definition: Definition }) {
     return <p className="mod-steps">{definition.graph.nodes.map((n) =>
         operation(n.type).label).join(' → ')}</p>
@@ -76,10 +78,12 @@ export default function ModulePanel({
     const [standard, setStandard] = useState(false)
     const composing = parts !== undefined && !draft
 
+    // 操作が無効になったときにモジュール管理ダイアログを閉じる
     useEffect(() => {
         if (disabled) dialog.current?.close()
     }, [disabled])
 
+    // モジュールの閲覧・作成・編集に関する一時状態を初期化する
     function reset() {
         setNotice('')
         setEditing(undefined)
@@ -91,6 +95,7 @@ export default function ModulePanel({
         setMessage('')
     }
 
+    // 通信処理を直列化し実行中の状態とエラーを管理する
     async function run(task: () => Promise<void>) {
         if (lock.current || disabled) return
         setMessage('')
@@ -107,6 +112,7 @@ export default function ModulePanel({
         }
     }
 
+    // 指定した公開範囲の一覧を取得し追加取得時は重複を除いて結合する
     async function load(nextScope: Scope, after?: string) {
         const page = await repository.list({ scope: nextScope, limit: 20, cursor: after })
         setStandard(false)
@@ -116,6 +122,7 @@ export default function ModulePanel({
         if (!after) setSearch('')
     }
 
+    // モジュール一覧のダイアログを開いて自分のモジュールを取得する
     function browse() {
         reset()
         setRows([])
@@ -125,6 +132,7 @@ export default function ModulePanel({
         void run(() => load('mine'))
     }
 
+    // 取得済みモジュールの名称・説明・詳細を表示用の状態に設定する
     function showDetail(data: Detail) {
         setTitle(data.title)
         setDescription(data.description)
@@ -142,6 +150,7 @@ export default function ModulePanel({
         return { ...data, ...parseDefinition(data) }
     }
 
+    // 選択したモジュールを構成中の手順またはキャンバスへ追加する
     function add(row: Row) {
         void run(async () => {
             const data = await detail(row)
@@ -155,6 +164,7 @@ export default function ModulePanel({
         })
     }
 
+    // 自分のモジュールの編集・削除・公開範囲の変更を行う
     function manage(row: Row, action: ModuleAction) {
         if (scope !== 'mine' || composing) return
         void run(async () => {
@@ -197,6 +207,7 @@ export default function ModulePanel({
         setDraft({ definition, targets, previous })
     }
 
+    // 選択された処理や教材から登録を始め必要なら手順の選択画面へ移る
     function begin(previous?: GetModuleResponseType) {
         if (!previous) {
             setRows([])
@@ -225,6 +236,7 @@ export default function ModulePanel({
         }
     }
 
+    // 更新後に画面の状態を初期化し教材の通知または一覧の再取得を行う
     async function finish(text: string) {
         reset()
         setRows([])
@@ -238,6 +250,7 @@ export default function ModulePanel({
         try { await load('mine') } catch { setMessage(text + ' 一覧の再取得に失敗しました。') }
     }
 
+    // 確認済みのモジュール定義と公開パラメータを新規保存または更新する
     async function save() {
         if (!draft || !title.trim()) return
         const { definition, targets, previous } = draft

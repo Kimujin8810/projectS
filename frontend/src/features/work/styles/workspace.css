@@ -1,3 +1,4 @@
+/* React Flowの作業領域・ノード・端子・パラメータの基本スタイル */
 /* React Flowの作業領域 */
 .workspace {
   width: 100%;
@@ -5,7 +6,7 @@
   background: #f3f4f6;
 }
 
-/* 画像入力ノード */
+/* 画像入力・画像処理ノードの共通デザイン */
 .image-node {
   width: 260px;
   background: white;
@@ -81,7 +82,7 @@
   box-shadow: 0 0 0 2px #2563eb;
 }
 
-/* ノード追加ボタンの配置 */
+/* キャンバス上の実行・削除ボタンの配置 */
 .node-toolbar {
   display: flex;
   gap: 10px;
@@ -116,7 +117,7 @@
   stroke-width: 3px;
 }
 
-/* 一括実行ボタン */
+/* 実行・停止ボタン */
 .execute-button {
   background-color: #16a34a;
   color: white;
@@ -236,7 +237,6 @@
   margin: 10px 0;
 }
 
-
 /* 端子ごとの表示行 */
 .node-port-row {
   position: relative;
@@ -246,13 +246,11 @@
   font-size: 12px;
 }
 
-
 /* 入力端子 */
 .node-port-row .react-flow__handle-left {
   left: -12px;
   background-color: #16a34a;
 }
-
 
 /* 出力端子 */
 .output-port-row {
@@ -264,7 +262,6 @@
   background-color: #2563eb;
 }
 
-
 /* パラメータ全体 */
 .node-parameters {
   display: flex;
@@ -272,7 +269,6 @@
   gap: 12px;
   margin: 12px 0;
 }
-
 
 /* パラメータ名称 */
 .parameter-label {
@@ -282,7 +278,6 @@
   font-size: 13px;
 }
 
-
 /* パラメータ入力欄 */
 .parameter-input {
   width: 100%;
@@ -291,7 +286,6 @@
   border: 1px solid #94a3b8;
   border-radius: 4px;
 }
-
 
 /* 最小値・最大値 */
 .parameter-label small {

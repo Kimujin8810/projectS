@@ -1,3 +1,4 @@
+// 教材からの非公開登録、保存不要のモジュール化の例の表示
 import type { CreateWorkspaceRequestType } from '@/shared/types/api.db.types'
 import type { OpenLesson } from '@/shared/types/workspace.types'
 import { fromStoredLesson } from '../services/lesson'

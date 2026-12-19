@@ -1,3 +1,4 @@
+// 教材の通常フローを保持し、比較用のモジュール分岐を追加
 import type { GetModuleResponseType } from '@/shared/types/api.db.types'
 import type { ModuleRef, Snapshot } from '@/shared/types/module.types'
 import examples from '../config/lessonExamples.json'
@@ -11,6 +12,7 @@ export function getLessonExample(id: string | null) {
     return examples.find((example) => example.lessonId === id)
 }
 
+// 教材の定義から比較用モジュールを組み込む変換関数を作る
 export function exampleTransform(example: typeof examples[number]) {
     return (page: Restored) => {
         const { nodes, edges } = fromFlow(page.nodes, page.edges)
