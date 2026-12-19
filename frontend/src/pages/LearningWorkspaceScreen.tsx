@@ -38,7 +38,6 @@ function LessonWorkspaceInfo({ onBack }: { onBack: () => void }) {
         onClick={() => void doc.save(true)}>
         マイワークスペースに保存
       </button>
-      <small>現在のフローを非公開の新規ワークスペースとして保存します。入力画像は保存されません。</small>
       {doc.dirty && <small>未保存の変更があります。</small>}
       {doc.running && <small>画面を切り替えるには実行を停止してください。</small>}
     </section>

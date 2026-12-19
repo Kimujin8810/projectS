@@ -152,11 +152,11 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
     // 教材を保存しても、教材領域を保存先に結び付けない。
     if (isLesson) {
       setTarget(null)
-      setMessage('マイワークスペースに非公開コピーを保存しました。入力画像は DB に含まれません。')
+      // setMessage('マイワークスペースに非公開コピーを保存しました。入力画像は DB に含まれません。')
     } else {
       setWorkspaceUrl(next.id)
       setTarget(next)
-      setMessage('保存しました。入力画像は DB に含まれません。')
+      // setMessage('保存しました。入力画像は DB に含まれません。')
     }
     backup.resetDirty(false)
     return next
@@ -173,11 +173,11 @@ export function useWorkspaceDocument(editor: Editor, loadLesson: LessonLoader, s
         const page = to.transform ? to.transform(original) : original
         if (saveFirst) await persist()
         // モジュール化の例では教材ごとの説明のみを表示する
-        const message = to.transform
-          ? ''
-          : '教材を開きました。入力画像を確認して実行してください。'
+        // const message = to.transform
+        //   ? ''
+        //   : ''
 
-        activate(page, null, !isLesson || Boolean(to.transform), message)
+        // // activate(page, null, !isLesson || Boolean(to.transform), message)
         return
       }
       const current = saveFirst ? await persist() : target
