@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { addEdge, useEdgesState, useNodesState } from '@xyflow/react'
+import { addEdge, NodeChangeset, useEdgesState, useNodesState } from '@xyflow/react'
 import type { Connection, Edge, OnEdgesChange, OnNodesChange } from '@xyflow/react'
 import { useWorkspaceDocument } from '@/shared/hooks/workspace/useWorkspaceDocument'
-import { getLiveFlowError, startLiveFlow } from '../services/liveFlowExecutor'
+import { getLiveFlowError, startModuleFlow } from '../services/moduleLiveFlow'
 import type { LiveFlowRun } from '../services/liveFlowExecutor'
 import type { AppNode, ImageInputNodeType, ImageProcessNodeData, ImageProcessNodeType } from '@/shared/types/node.types'
 import type { OperationDefinition } from '@/shared/types/operation.types'
@@ -142,7 +142,10 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
 
   const handleNodesChange: OnNodesChange<AppNode> = useCallback(
     (changes) => {
-      onNodesChange(runningRef.current ? changes.filter((change) => change.type === 'dimensions') : changes)
+      // 実行中は、プレビュー更新によるサイズ変更だけを反映する。
+      onNodesChange(runningRef.current
+        ? new NodeChangeset<AppNode>(changes.getByType('dimensions'))
+        : changes)
     },
     [onNodesChange]
   )
@@ -264,7 +267,7 @@ export function useWorkController(loadLesson: LessonLoader, scope: WorkspaceScop
     }))
 
     try {
-      liveRunRef.current = startLiveFlow(nodes, edges, {
+      liveRunRef.current = startModuleFlow(nodes, edges, {
         updateProcessNode,
         onStatus: setRenderDetail,
         onError: (message, nodeIds) => {

@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import { Handle, Position } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 
+import SampleImagePicker from './SampleImagePicker'
 import { useWorkspace } from '@/features/work/contexts/WorkspaceContext'
 import type { ImageInputNodeType } from '@/shared/types/node.types'
 
@@ -72,6 +73,15 @@ export default function ImageInputNode({ id, data }: NodeProps<ImageInputNodeTyp
             </span>
           )}
         </button>
+
+        <SampleImagePicker
+          disabled={isRunning}
+          hasImage={Boolean(data.imageBase64)}
+          onInsert={(image) => {
+            readerRef.current?.abort()
+            setInputImage(id, image)
+          }}
+        />
 
         <div className="node-outputs">
           <div className="node-port-row output-port-row">

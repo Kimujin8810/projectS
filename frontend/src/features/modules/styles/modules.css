@@ -1,0 +1,164 @@
+/* 教材の独自テーマでも使えるよう、既存テーマ変数に既定値を設定する。 */
+.mod-tools,
+.mod-tools * {
+    box-sizing: border-box;
+}
+
+.mod-tools,
+.mod-tools fieldset,
+.mod-list {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.mod-tools {
+    font-size: 14px;
+}
+
+.mod-tools fieldset {
+    margin: 16px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.mod-tools dialog {
+    width: min(480px, 94vw);
+    max-height: 88dvh;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--sidebar-background, #181a1f);
+    color: var(--text-color, #edf1f7);
+    border: 1px solid var(--border-color, #485363);
+    overflow-wrap: anywhere;
+}
+
+.mod-tools dialog::backdrop {
+    background: #0009;
+}
+
+.mod-tools button,
+.mod-tools input:not([type=checkbox]),
+.mod-tools textarea {
+    padding: 8px;
+    border: 1px solid var(--border-color, #485363);
+    border-radius: 5px;
+    background: var(--node-background, #252b36);
+    color: var(--text-color, #edf1f7);
+    font: inherit;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mod-tools input:not([type=checkbox]),
+.mod-tools textarea {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.mod-tools button {
+    cursor: pointer;
+}
+
+.mod-tools button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.mod-tools button:not(:disabled):hover {
+    border-color: var(--accent-color, #60a5fa);
+}
+
+.mod-tools .mod-primary,
+.mod-tools [aria-pressed=true] {
+    color: white;
+    background: #2459ae;
+}
+
+.mod-tools .mod-delete {
+    color: #ef7777;
+}
+
+.mod-tools .mod-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.mod-tools .mod-bar strong {
+    flex: 1;
+    font-size: 16px;
+}
+
+.mod-tools .mod-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mod-tools .mod-steps {
+    padding: 10px;
+    border-left: 3px solid var(--accent-color, #60a5fa);
+}
+
+.mod-tools p {
+    margin: 6px 0;
+}
+
+.mod-list {
+    max-height: 245px;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.mod-list button {
+    text-align: left;
+}
+
+.mod-lesson-entry {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mod-tools>.mod-bar>button {
+    flex: 1 0 auto;
+}
+
+.workspace-sidebar>.mod-tools {
+    padding: 8px 0;
+    font-size: 13px;
+}
+
+/* 設定項目がないモジュールでも手順を確認できるようにする。 */
+.workspace-layout .process-node .module-steps-toggle {
+    margin-right: auto;
+    pointer-events: auto;
+}
+
+.workspace-layout .module-step-list {
+    margin: 6px 0;
+    padding: 8px 10px 8px 32px;
+    max-height: 144px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    line-height: 1.7;
+    font-size: 13px;
+    background: var(--header-background, #2c3038);
+    color: var(--text-color, #e5e7eb);
+    border-radius: 4px;
+    pointer-events: auto;
+}
+
+.workspace-layout .module-step-list[hidden] {
+    display: none;
+}
+
+.workspace-layout .module-step-list li {
+    list-style: decimal;
+    overflow-wrap: anywhere;
+}

@@ -6,13 +6,16 @@ import type {
     ReactFlowJsonObject, // React Flowから取得したノード、接続情報、表示領域をまとめたデータの型
 } from '@xyflow/react'
 
+import { embeddedModules, moduleOf } from '@/shared/services/modules/workspace'
 import type { AppNode } from '@/shared/types/node.types'
 import type { CreateWorkspaceRequestType } from '@/shared/types/api.db.types'
 
 // ノード１つ分の保存用データを作成
 function serializeNode(node: AppNode) {
     if (node.type === 'imageProcess') {
+        const custom = moduleOf(node)
         return {
+            ...(custom ? { moduleRef: custom.moduleRef } : {}),
             id: node.id,
             type: node.data.operation.type,
             params: node.data.paramValues,
@@ -49,6 +52,7 @@ export function createWorkspaceRequest(
 
     // ノードと接続情報
     const graph = {
+        ...embeddedModules(nodes),
         nodes: nodes.map(serializeNode),
         edges: edges.map(serializeEdge),
     }

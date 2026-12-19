@@ -16,6 +16,9 @@ export type WorkspaceMode = 'work' | 'learn'
 export type WorkspaceScope = 'work' | 'lesson'
 // 作業機能と教材機能を結ぶ共通インターフェース。
 export type LessonLoader = (id: string) => Promise<Restored>
+// 教材の読み込み後、表示前に処理を追加する場合だけ変換を渡す。
+export type LessonTransform = (page: Restored) => Restored
+export type OpenLesson = (id: string, transform?: LessonTransform) => void
 export type Backup = {
   request: CreateWorkspaceRequestType
   target: Target | null
@@ -29,5 +32,5 @@ export type Editor = EditorData & {
 export type Navigation =
   | { type: 'new' }
   | { type: 'open'; id: string; copy: boolean }
-  | { type: 'lesson'; id: string }
+  | { type: 'lesson'; id: string; transform?: LessonTransform }
   | { type: 'reload' }

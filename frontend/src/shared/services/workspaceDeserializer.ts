@@ -3,6 +3,7 @@ import type { AppNode } from '@/shared/types/node.types'
 import type { OperationCatalog } from '@/shared/types/operation.types'
 import type { CreateWorkspaceRequestType } from '@/shared/types/api.db.types'
 import type { Restored } from '@/shared/types/workspace.types'
+import { restoreModule } from '@/shared/services/modules/workspace'
 import catalog from '@/shared/config/operations.json'
 
 const { operations } = catalog as OperationCatalog
@@ -60,7 +61,9 @@ export function restoreWorkspace(request: CreateWorkspaceRequestType): Restored 
       byId.set(key, { ...base, type: 'imageInput', data: { label: '画像入力', imageBase64: '' } })
       continue
     }
-    const operation = operations.find((op) => op.type === item.type)
+    const operation = item.type === 'customModule'
+      ? restoreModule(item, graph.embeddedModules)
+      : operations.find((op) => op.type === item.type)
     check(operation)
     const params = record(item.params ?? {})
     check(Object.keys(params).every((name) => Object.hasOwn(operation.params, name)))
