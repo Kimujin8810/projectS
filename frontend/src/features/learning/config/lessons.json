@@ -201,8 +201,8 @@
     {
       "id": "contrast",
       "title": "コントラスト強調",
-      "cardTitle": "薄い模様を見やすくする",
-      "description": "コントラストの倍率を変えて、模様の見え方を比較します。",
+      "cardTitle": "色の明暗を明確にする",
+      "description": "コントラストの倍率を変えて、色の明暗を明確にします。",
       "category": "basic",
       "imageFile": "contrast-input.png",
       "previewFile": "contrast-output.png",
