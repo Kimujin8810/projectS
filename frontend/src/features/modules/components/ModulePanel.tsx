@@ -10,6 +10,7 @@ import type { Part } from '../services/compose'
 import ModuleComposer, { OperationList } from './ModuleComposer'
 import ModuleRows from './ModuleRows'
 import type { ModuleAction, Row } from './ModuleRows'
+import { LuBlocks } from 'react-icons/lu'
 import '../styles/modules.css'
 import '../styles/module-picker.css'
 
@@ -300,7 +301,12 @@ export default function ModulePanel({
 
     return (
         <section className="mod-tools" aria-label={isLesson ? initialTitle + 'のモジュール操作' : '自作モジュール'}>
-            {!isLesson && <strong>自作モジュール</strong>}
+            {!isLesson && (
+                <strong>
+                    <LuBlocks aria-hidden="true" />
+                    自作モジュール
+                </strong>
+            )}
             <div className="mod-bar">
                 <button type="button" disabled={disabled || busy} onClick={() => begin()}>
                     {isLesson ? '教材から登録' : '登録'}
