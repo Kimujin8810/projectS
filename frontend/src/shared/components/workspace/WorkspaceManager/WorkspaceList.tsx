@@ -1,4 +1,5 @@
 import type { WorkspaceRow } from '@/shared/hooks/workspace/useWorkspaceList'
+import { FaRegCopy } from "react-icons/fa";
 
 type Props = {
   rows: WorkspaceRow[]
@@ -29,7 +30,9 @@ export default function WorkspaceList({ rows, active, menuId, mine, running, ope
             {mine ? (
               <button type="button" aria-label={row.title + ' の操作'} className="myws-more"
                 aria-expanded={menuId === row.id} onClick={(e) => menu(row, e.currentTarget)}>…</button>
-            ) : <button type="button" disabled={running} onClick={() => open(row.id)}>コピー</button>}
+            ) : <button type="button" title="コピー" disabled={running} onClick={() => open(row.id)}>
+              <FaRegCopy size={20} />
+            </button>}
           </div>
         )
       })}
