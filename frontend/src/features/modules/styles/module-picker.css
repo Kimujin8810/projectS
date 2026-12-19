@@ -1,0 +1,113 @@
+.mod-tools .mod-wide {
+    width: min(850px, 95vw);
+}
+
+.mod-tools .mod-compose {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.mod-tools .mod-candidates,
+.mod-tools .mod-sequence {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    gap: 10px;
+}
+
+.mod-tools .mod-sequence {
+    padding: 14px;
+    border: 1px solid var(--border-color, #485363);
+    border-radius: 8px;
+}
+
+.mod-tools .mod-tabs button {
+    flex: 1 0 auto;
+}
+
+.mod-tools .mod-compose .mod-list {
+    padding: 0 4px 0 0;
+    margin: 0;
+    max-height: min(38dvh, 340px);
+}
+
+.mod-tools .mod-entry {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.mod-tools .mod-entry>span,
+.mod-tools .mod-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.mod-tools .mod-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mod-tools .mod-name small {
+    white-space: nowrap;
+    opacity: .8;
+}
+
+.mod-tools .mod-add,
+.mod-tools .mod-more {
+    width: 36px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 20px;
+    color: var(--accent-color, #80bfff);
+}
+
+/* 一覧のスクロール領域から独立した操作メニュー */
+.mod-tools .mod-actions {
+    position: fixed;
+    inset: auto;
+    width: min(220px, 88vw);
+    max-height: 45dvh;
+    padding: 8px;
+    margin: 0;
+    border: 1px solid var(--border-color, #485363);
+    border-radius: 9px;
+    background: var(--node-background, #20242c);
+    color: var(--text-color, #edf1f7);
+    box-shadow: 0 8px 24px #0004;
+}
+
+.mod-tools .mod-actions strong {
+    display: block;
+    padding: 6px 8px 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-color, #485363);
+}
+
+.mod-tools .mod-actions button {
+    width: 100%;
+    border: 0;
+    text-align: left;
+    padding: 10px 8px;
+}
+
+.mod-tools .mod-actions button:hover {
+    background: var(--header-background, #333949);
+}
+
+@media (max-width: 700px) {
+    .mod-tools .mod-compose {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .mod-tools .mod-compose .mod-list {
+        max-height: 24dvh;
+    }
+}

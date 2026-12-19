@@ -129,9 +129,18 @@
     flex: 1 0 auto;
 }
 
+/* 自作モジュールの見出しと操作ボタンを横並びにする */
 .workspace-sidebar>.mod-tools {
-    padding: 8px 0;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 4px 0;
     font-size: 13px;
+}
+
+/* 登録・一覧ボタンをコンパクトにする */
+.workspace-sidebar>.mod-tools>.mod-bar>button {
+    padding: 5px 10px;
+    white-space: nowrap;
 }
 
 /* 設定項目がないモジュールでも手順を確認できるようにする。 */

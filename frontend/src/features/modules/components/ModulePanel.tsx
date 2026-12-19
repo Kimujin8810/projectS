@@ -5,7 +5,13 @@ import type { Definition, ModuleSource } from '@/shared/types/module.types'
 import { buildDefinition, operation, parameterSpec, parseDefinition } from '@/shared/services/modules/definition'
 import { moduleRepository } from '../services/repository'
 import type { ModuleRepository } from '../services/repository'
+import { checkedTargets, compose, rememberChecks, restoreParts } from '../services/compose'
+import type { Part } from '../services/compose'
+import ModuleComposer, { OperationList } from './ModuleComposer'
+import ModuleRows from './ModuleRows'
+import type { ModuleAction, Row } from './ModuleRows'
 import '../styles/modules.css'
+import '../styles/module-picker.css'
 
 type Props = {
     read: () => ModuleSource
@@ -64,6 +70,10 @@ export default function ModulePanel({
     const [notice, setNotice] = useState('')
     const [busy, setBusy] = useState(false)
     const lock = useRef(false)
+    const [editing, setEditing] = useState<Detail>()
+    const [parts, setParts] = useState<Part[]>()
+    const [standard, setStandard] = useState(false)
+    const composing = parts !== undefined && !draft
 
     useEffect(() => {
         if (disabled) dialog.current?.close()
@@ -71,6 +81,10 @@ export default function ModulePanel({
 
     function reset() {
         setNotice('')
+        setEditing(undefined)
+        setParts(undefined)
+        setStandard(false)
+        setSearch('')
         setItem(undefined)
         setDraft(undefined)
         setMessage('')
@@ -94,6 +108,7 @@ export default function ModulePanel({
 
     async function load(nextScope: Scope, after?: string) {
         const page = await repository.list({ scope: nextScope, limit: 20, cursor: after })
+        setStandard(false)
         setScope(nextScope)
         setRows((old) => after ? [...new Map([...old, ...page.items].map((row) => [row.id, row])).values()] : page.items)
         setCursor(page.nextCursor ?? null)
@@ -109,14 +124,78 @@ export default function ModulePanel({
         void run(() => load('mine'))
     }
 
-    function edit(data: Detail) {
+    function showDetail(data: Detail) {
         setTitle(data.title)
         setDescription(data.description)
         setItem(data)
         setDraft(undefined)
     }
 
-    // 新規作成と、既存モジュールの構成差し替えで同じ選択検証を使う。
+    // 一覧は概要のみ。配置・詳細表示・再登録のときだけ定義を取得する。
+    async function detail(row: Row): Promise<Detail> {
+        const data = await repository.get(row.id)
+        if (data.id !== row.id || data.revision !== row.revision ||
+            (scope === 'public' && data.visibility !== 'public')) {
+            throw new Error('モジュールが変更されています。一覧を再取得してください。')
+        }
+        return { ...data, ...parseDefinition(data) }
+    }
+
+    function add(row: Row) {
+        void run(async () => {
+            const data = await detail(row)
+            if (!dialog.current?.open) return
+            if (composing) {
+                setParts([...parts, { kind: 'module', label: data.title, definition: data }])
+            } else if (onUse) {
+                onUse(data)
+                dialog.current.close()
+            }
+        })
+    }
+
+    function manage(row: Row, action: ModuleAction) {
+        if (scope !== 'mine' || composing) return
+        void run(async () => {
+            // 編集はキャンバスの選択状態を参照せず、保存済みの構成から開始する。
+            if (action === 'edit') {
+                const data = await detail(row)
+                if (!dialog.current?.open) return
+                const savedParts = restoreParts(data)
+                setEditing(data)
+                setParts(savedParts)
+                setStandard(true)
+                setSearch('')
+                setTitle(data.title)
+                setDescription(data.description)
+                return
+            }
+            if (action === 'delete') {
+                if (!window.confirm('「' + row.title + '」を削除しますか？ 配置済みの定義は残ります。')) return
+                await repository.remove(row.id)
+                await finish('削除しました。')
+                return
+            }
+            const publish = row.visibility === 'private'
+            const question = publish ? 'の名前・説明・内部構成を公開しますか？'
+                : 'を非公開に戻しますか？ 取得済みのコピーは残ります。'
+            if (!window.confirm('「' + row.title + '」' + question)) return
+            await repository.update(row.id, {
+                visibility: publish ? 'public' : 'private', revision: row.revision,
+            })
+            await finish('公開範囲を変更しました。')
+        })
+    }
+
+    // どの入口でも同じ検証と保存形式を使う。
+    function prepare(source: ModuleSource, previous?: GetModuleResponseType, partsForDraft?: Part[]) {
+        const definition = buildDefinition(source)
+        const targets = partsForDraft
+            ? checkedTargets(partsForDraft, definition)
+            : definition.interface.parameters.map((p) => p.target)
+        setDraft({ definition, targets, previous })
+    }
+
     function begin(previous?: GetModuleResponseType) {
         if (!previous) {
             setRows([])
@@ -128,17 +207,19 @@ export default function ModulePanel({
         setMessage('')
         try {
             const source = read()
-            if (!isLesson && source.selectedIds && !source.nodes.some((node) =>
-                node.type !== 'imageInput' && source.selectedIds?.includes(node.id))) {
-                throw new Error('モジュール化したい処理をすべて選択してください。Ctrl（Mac は ⌘）を押しながら各処理の名前をクリックするか、Shift を押しながら空白部分をドラッグして囲みます。画像入力は不要です。')
+            const selected = new Set(source.selectedIds)
+            const hasProcess = source.nodes.some((node) => node.type !== 'imageInput' && selected.has(node.id))
+            // 教材と既存の構成差し替えは従来の経路を維持する。
+            if (!isLesson && !previous && !hasProcess) {
+                setParts([])
+                setStandard(true)
+            } else {
+                prepare(source, previous)
             }
-            const definition = buildDefinition(source)
-            setDraft({ definition, targets: definition.interface.parameters.map((p) => p.target), previous })
             setTitle(previous?.title ?? initialTitle.slice(0, 200))
             setDescription(previous?.description ?? '')
         } catch (e) {
             setMessage(e instanceof Error ? e.message : '対象を確認してください。')
-            // 選択が不正な場合は使い方だけを表示し、一覧 API を呼ばない。
             if (!previous) setNotice(isLesson ? '教材を確認してください' : '処理の選択方法')
         }
     }
@@ -167,7 +248,9 @@ export default function ModulePanel({
             },
         }
         if (previous) {
-            if (!window.confirm('登録済みの定義を置き換えます。配置済みのモジュールには影響しません。')) return
+            const warning = previous.visibility === 'public' ? '更新後の内容も公開されます。' : ''
+            if (!window.confirm('「' + previous.title + '」を更新しますか？' + warning +
+                '配置済みのノードは変わりません。')) return
             await repository.update(previous.id, { ...request, revision: previous.revision })
             await finish('構成を更新しました。')
         } else {
@@ -182,21 +265,61 @@ export default function ModulePanel({
         <label>説明<textarea value={description} maxLength={2000} rows={2}
             onChange={(e) => setDescription(e.target.value)} /></label>
     </>
-    const visible = rows.filter((row) => row.title.toLowerCase().includes(search.trim().toLowerCase()))
+    const visible = rows.filter((row) => row.id !== editing?.id &&
+        row.title.toLowerCase().includes(search.trim().toLowerCase()))
+    const heading = editing ? '「' + editing.title + '」を編集'
+        : composing ? '一覧から組み立てる'
+            : draft?.previous ? '選択範囲で構成を置き換える'
+                : draft || isLesson ? '処理を登録' : item?.title ?? 'モジュール一覧'
+    const candidates = <>
+        <div className="mod-bar mod-tabs">
+            {composing && <button type="button" aria-pressed={standard} onClick={() => {
+                setStandard(true)
+                setMessage('')
+                setSearch('')
+            }}>画像処理</button>}
+            <button type="button" aria-pressed={!standard && scope === 'mine'}
+                onClick={() => void run(() => load('mine'))}>{composing ? '自作モジュール' : '自分の一覧'}</button>
+            <button type="button" aria-pressed={!standard && scope === 'public'}
+                onClick={() => void run(() => load('public'))}>公開一覧</button>
+        </div>
+        <input aria-label={standard ? '処理名で検索' : 'モジュール名で検索'}
+            placeholder={standard ? '画像処理を検索' : '取得済みの名前で検索'} value={search}
+            onChange={(e) => setSearch(e.target.value)} />
+        {standard ? <OperationList search={search} onAdd={(part) => setParts([...(parts ?? []), part])} /> : <>
+            {!composing && onUse && <small>左の「＋」で作業画面に追加。名前を押すと詳細を表示します。</small>}
+            <ModuleRows rows={visible} onAdd={composing || onUse ? add : undefined}
+                onDetail={composing ? undefined : (row) => void run(async () => showDetail(await detail(row)))}
+                onManage={!composing && scope === 'mine' ? manage : undefined} />
+            {!visible.length && !busy && <small>該当するモジュールはありません。</small>}
+            {cursor && <button type="button" onClick={() => void run(() => load(scope, cursor))}>さらに表示</button>}
+            {!composing && onUse && scope === 'mine' &&
+                <small>追加先を公開すると、非公開モジュールの内部定義も閲覧できます。</small>}
+        </>}
+    </>
+
     return (
         <section className="mod-tools" aria-label={isLesson ? initialTitle + 'のモジュール操作' : '自作モジュール'}>
             {!isLesson && <strong>自作モジュール</strong>}
             <div className="mod-bar">
-                <button type="button" disabled={disabled || busy} onClick={() => begin()}>{isLesson ? '教材から登録' : '選択から登録'}</button>
+                <button type="button" disabled={disabled || busy} onClick={() => begin()}>
+                    {isLesson ? '教材から登録' : '登録'}
+                </button>
                 {isLesson ? lessonAction : (
-                    <button type="button" disabled={disabled || busy} onClick={browse}>一覧を開く</button>
+                    <button type="button" disabled={disabled || busy} onClick={browse}>
+                        一覧
+                    </button>
                 )}
             </div>
-            <dialog ref={dialog} aria-label="自作モジュール" onCancel={(e) => { if (busy) e.preventDefault() }}>
+            <dialog className={composing ? 'mod-wide' : undefined} ref={dialog} aria-label="自作モジュール" onCancel={(e) => { if (busy) e.preventDefault() }}>
                 <div className="mod-bar">
-                    <strong>{notice || (draft || isLesson ? '処理を登録' : item ? item.title : 'モジュール一覧')}</strong>
+                    <strong>{notice || heading}</strong>
                     <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>閉じる</button>
                 </div>
+                {editing && <p>
+                    {editing.visibility === 'public' ? '公開中です。更新後の内容も公開されます。' : '非公開です。'}
+                    変更は次に追加するノードから反映されます。
+                </p>}
                 {message && <p role="status">{message}</p>}
                 {busy && <p role="status">処理中…</p>}
                 {!notice && (!isLesson || draft) && <fieldset disabled={busy || disabled}>
@@ -239,24 +362,8 @@ export default function ModulePanel({
                                 await finish('名前と説明を更新しました。')
                             })}>名前と説明を保存</button>
                             <button type="button" onClick={() => begin(item)}>
-                                現在の選択範囲で構成を差し替える
+                                キャンバスの選択範囲で全手順を置き換える
                             </button>
-                            <div className="mod-bar">
-                                <button type="button" onClick={() => void run(async () => {
-                                    const publish = item.visibility === 'private'
-                                    if (!window.confirm(publish ? '保存済みの名前・説明・内部構成を公開しますか？'
-                                        : '非公開に戻しますか？ 取得済みのコピーは残ります。')) return
-                                    await repository.update(item.id, {
-                                        visibility: publish ? 'public' : 'private', revision: item.revision,
-                                    })
-                                    await finish('公開範囲を変更しました。')
-                                })}>{item.visibility === 'private' ? '公開する' : '非公開に戻す'}</button>
-                                <button type="button" className="mod-delete" onClick={() => void run(async () => {
-                                    if (!window.confirm('「' + item.title + '」を削除しますか？ 配置済みの定義は残ります。')) return
-                                    await repository.remove(item.id)
-                                    await finish('削除しました。')
-                                })}>削除</button>
-                            </div>
                         </> : <>
                             <p>{item.description}</p>
                             <button type="button" onClick={() => void run(async () => {
@@ -267,29 +374,19 @@ export default function ModulePanel({
                                 await finish('自分の一覧にコピーしました。')
                             })}>非公開のコピーを作る</button>
                         </>}
-                    </> : <>
-                        <div className="mod-bar">
-                            <button type="button" aria-pressed={scope === 'mine'}
-                                onClick={() => void run(() => load('mine'))}>自分の一覧</button>
-                            <button type="button" aria-pressed={scope === 'public'}
-                                onClick={() => void run(() => load('public'))}>公開一覧</button>
-                        </div>
-                        <input aria-label="モジュール名で検索" placeholder="取得済みの名前で検索" value={search}
-                            onChange={(e) => setSearch(e.target.value)} />
-                        <div className="mod-list">
-                            {visible.map((row) =>
-                                <button key={row.id} type="button" onClick={() => void run(async () => {
-                                    const detail = await repository.get(row.id)
-                                    if (detail.id !== row.id || (scope === 'public' && detail.visibility !== 'public')) {
-                                        throw new Error('一覧を再取得してください。')
-                                    }
-                                    edit({ ...detail, ...parseDefinition(detail) })
-                                })}>{row.title}　{row.visibility === 'public' ? '公開中' : '非公開'}</button>)}
-                            {!visible.length && !busy && <small>該当するモジュールはありません。</small>}
-                        </div>
-                        {cursor && <button type="button" onClick={() => void run(() => load(scope, cursor))}>さらに表示</button>}
-                    </>}
-                    {!isLesson && (item || draft) && <button type="button" onClick={() => {
+                    </> : parts ? (
+                        <ModuleComposer parts={parts} onChange={setParts}
+                            onNext={() => void run(async () => prepare(compose(parts), editing, parts))}>
+                            {candidates}
+                        </ModuleComposer>
+                    ) : candidates}
+                    {draft && parts ? <button type="button" onClick={() => {
+                        setParts(rememberChecks(parts, draft.definition, draft.targets))
+                        setDraft(undefined)
+                        setMessage('')
+                    }}>手順に戻る</button> : editing ? <button type="button" onClick={browse}>
+                        変更を破棄して一覧に戻る
+                    </button> : !isLesson && (item || draft) && <button type="button" onClick={() => {
                         reset()
                         void run(() => load(scope))
                     }}>一覧に戻る</button>}
